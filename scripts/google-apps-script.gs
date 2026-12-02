@@ -1,20 +1,89 @@
 /**
- * Perú Sano SRL - Receptor Directo en Gmail (Google Apps Script Web App)
+ * Perú Sano SRL (www.perusanoapp.com)
+ * Backend Receptor Seguro Multi-Canal + Mesa de Partes Virtual (Google Apps Script Web App)
  *
- * Desplegar desde la cuenta: serviciosanitariosdelperu@gmail.com
- * 1. Ir a https://script.google.com -> Nuevo proyecto
- * 2. Pegar este código completo y guardar
- * 3. Implementar -> Nueva implementación -> Tipo: Aplicación web
- *    - Ejecutar como: Yo (serviciosanitariosdelperu@gmail.com)
- *    - Quién tiene acceso: Cualquier usuario
- * 4. Copiar la URL /exec y pegarla en GOOGLE_SCRIPT_URL dentro de js/funnel.js
+ * Seguridad implementada (OWASP ASVS / Ley N° 29733):
+ *  - Enrutamiento opaco por clave interna (areaKey): nunca se aceptan correos destino del cliente ni se devuelven correos internos en JSON.
+ *  - Lista blanca estricta de canales (software, empresas, mesa_partes).
+ *  - Validación de longitud, formato, detección activa de XSS/scripts/inyección de cabeceras y neutralización de CSV/Sheet Formula Injection.
+ *  - Verificación de firma binaria (magic bytes) en archivos adjuntos Base64 y bloqueo de dobles extensiones.
+ *  - Rate limiting del lado servidor mediante CacheService + rechazo honeypot + generación segura de códigos de cargo en servidor.
+ *
+ * Despliegue:
+ *  1. Abrir https://script.google.com con la cuenta administradora.
+ *  2. Pegar este código en el proyecto PeruSano-Receptor y guardar (Ctrl + S).
+ *  3. Opcional (recomendado): configurar Propiedades del Script (Configuración del proyecto -> Propiedades del script)
+ *     para guardar EMAIL_MESA_PARTES, EMAIL_GERENCIA, EMAIL_ADMINISTRACION, AUDIT_SHEET_ID y DRIVE_FOLDER_ID fuera del código.
+ *  4. Implementar -> Gestionar implementaciones -> Editar -> Nueva versión -> Implementar.
  */
 
-const DESTINO_EMAIL = 'serviciosanitariosdelperu@gmail.com';
-const NOMBRE_REMITENTE = 'Central Operativa • Perú Sano SRL';
+function getProp(key, fallback) {
+  try {
+    if (typeof PropertiesService !== 'undefined' && PropertiesService.getScriptProperties) {
+      const val = PropertiesService.getScriptProperties().getProperty(key);
+      if (val) return val;
+    }
+  } catch (_e) {}
+  return fallback;
+}
+
+const EMAIL_MESA_PARTES = getProp('EMAIL_MESA_PARTES', 'mesadepartes@perusanoapp.com');
+const EMAIL_GERENCIA = getProp('EMAIL_GERENCIA', 'gerencia@perusanoapp.com');
+const EMAIL_ADMINISTRACION = getProp('EMAIL_ADMINISTRACION', 'administracion@perusanoapp.com');
+const CC_CORPORATIVO = [EMAIL_GERENCIA, EMAIL_ADMINISTRACION].join(',');
+const EMAIL_RESPALDO_BCC = getProp('EMAIL_RESPALDO_BCC', '');
+const AUDIT_SHEET_ID = getProp('AUDIT_SHEET_ID', '');
+const DRIVE_FOLDER_ID = getProp('DRIVE_FOLDER_ID', '');
+
+const NOMBRE_REMITENTE = 'Perú Sano SRL • Mesa de Partes y Plataforma';
+const MAX_PAYLOAD_CHARS = 52 * 1024 * 1024;
+const MAX_FILE_BYTES = 25 * 1024 * 1024;
+const MAX_EMAIL_ATTACH_BYTES = 18 * 1024 * 1024;
+const RATE_LIMIT_WINDOW_SEC = 60;
+const RATE_LIMIT_MAX_REQ = 25;
+
+const AREA_ROUTING = {
+  mesa_partes: { email: EMAIL_MESA_PARTES, label: 'Mesa de Partes Virtual' },
+  gerencia: { email: EMAIL_GERENCIA, label: 'Gerencia General' },
+  administracion: { email: EMAIL_ADMINISTRACION, label: 'Administración' }
+};
+
+const ALLOWED_CHANNELS = ['software', 'empresas', 'mesa_partes'];
+
+const ALLOWED_EXT = {
+  pdf: 'application/pdf',
+  doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xls: 'application/vnd.ms-excel',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  zip: 'application/zip'
+};
+
+const MAGIC_BYTES = {
+  pdf: [[0x25, 0x50, 0x44, 0x46, 0x2d]],
+  jpg: [[0xff, 0xd8, 0xff]],
+  jpeg: [[0xff, 0xd8, 0xff]],
+  png: [[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]],
+  zip: [[0x50, 0x4b, 0x03, 0x04], [0x50, 0x4b, 0x05, 0x06]],
+  docx: [[0x50, 0x4b, 0x03, 0x04]],
+  xlsx: [[0x50, 0x4b, 0x03, 0x04]],
+  doc: [[0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]],
+  xls: [[0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]]
+};
+
+const MALICIOUS_RE =
+  /<\s*\/?\s*(script|iframe|object|embed|svg|style|link|meta|form|base|applet)\b|javascript\s*:|vbscript\s*:|data\s*:\s*text\/html|\bon[a-z]{2,20}\s*=|document\s*\.\s*(cookie|write|domain|location)|window\s*\.\s*location|\beval\s*\(|\bFunction\s*\(|__proto__|\bunion\s+select\b|\bdrop\s+table\b/i;
+
+const DOUBLE_EXT_RE =
+  /\.(exe|bat|cmd|sh|ps1|js|mjs|cjs|vbs|hta|html|htm|svg|php|jsp|asp|aspx|dll|scr|msi|com|jar)\./i;
+
+const EMAIL_RE = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/;
 
 function escapeHtml(value) {
-  return String(value || '')
+  return String(value === undefined || value === null ? '' : value)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -22,117 +91,575 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+function sanitizeField(value, maxLen, allowNewlines) {
+  const raw = String(value === undefined || value === null ? '' : value);
+  if (MALICIOUS_RE.test(raw)) {
+    throw new Error('Entrada rechazada por contener código o etiquetas no permitidas.');
+  }
+  const stripped = allowNewlines
+    ? raw.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    : raw.replace(/[\u0000-\u001F\u007F]/g, ' ');
+  return stripped.replace(/[<>]/g, '').trim().slice(0, maxLen || 200);
+}
+
+function sanitizeEmail(value) {
+  const clean = sanitizeField(value, 120, false).toLowerCase();
+  if (!clean) return '';
+  if (/[\r\n]/.test(clean) || !EMAIL_RE.test(clean)) {
+    throw new Error('Correo electrónico con formato inválido.');
+  }
+  return clean;
+}
+
+function sanitizeOptionalPhone(value) {
+  const clean = sanitizeField(value, 24, false);
+  if (!clean || /^no\s+indicado$/i.test(clean)) return 'No indicado';
+  const digits = clean.replace(/\D/g, '');
+  const local = digits.startsWith('51') && digits.length === 11 ? digits.slice(2) : digits;
+  if (!/^9\d{8}$/.test(local)) {
+    throw new Error('Número de celular con formato inválido (9 dígitos iniciando en 9).');
+  }
+  return '+51 ' + local;
+}
+
+// Previene CSV / Spreadsheet Formula Injection (=CMD, +SUM, -1+1, @IMPORTXML)
+function safeSheetCell(value) {
+  const str = String(value === undefined || value === null ? '' : value);
+  if (/^[=+\-@\t\r]/.test(str)) {
+    return "'" + str;
+  }
+  return str;
+}
+
+function checkServerRateLimit() {
+  try {
+    if (typeof CacheService === 'undefined' || !CacheService.getScriptCache) return;
+    const cache = CacheService.getScriptCache();
+    const bucket = 'rl_' + Math.floor(Date.now() / (RATE_LIMIT_WINDOW_SEC * 1000));
+    const current = Number(cache.get(bucket) || '0');
+    if (current >= RATE_LIMIT_MAX_REQ) {
+      throw new Error('Demasiadas solicitudes en este minuto. Intenta nuevamente en breve.');
+    }
+    cache.put(bucket, String(current + 1), RATE_LIMIT_WINDOW_SEC + 5);
+  } catch (err) {
+    if (err && /Demasiadas solicitudes/.test(err.message)) throw err;
+  }
+}
+
+function generateServerOrderCode(prefix) {
+  const year = new Date().getFullYear();
+  const rnd = Math.floor(1000 + Math.random() * 9000);
+  return prefix + '-' + year + '-' + rnd;
+}
+
 function buildJsonResponse(payload) {
-  return ContentService
-    .createTextOutput(JSON.stringify(payload))
-    .setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(
+    ContentService.MimeType.JSON
+  );
+}
+
+function getLimaTimestamp() {
+  return Utilities.formatDate(new Date(), 'America/Lima', 'dd/MM/yyyy HH:mm:ss');
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+function sanitizeFilename(name) {
+  const clean = String(name || 'documento')
+    .replace(/[^a-zA-Z0-9._ -]/g, '_')
+    .slice(0, 120);
+  if (DOUBLE_EXT_RE.test(clean)) {
+    throw new Error('Nombre de archivo bloqueado por seguridad: ' + clean);
+  }
+  return clean;
+}
+
+function matchesMagicBytes(signedBytes, ext) {
+  const sigs = MAGIC_BYTES[ext];
+  if (!sigs) return false;
+  for (let s = 0; s < sigs.length; s++) {
+    const sig = sigs[s];
+    if (signedBytes.length < sig.length) continue;
+    let ok = true;
+    for (let i = 0; i < sig.length; i++) {
+      const unsigned = (signedBytes[i] + 256) % 256;
+      if (unsigned !== sig[i]) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) return true;
+  }
+  return false;
+}
+
+function getOrCreateDriveFolder() {
+  if (DRIVE_FOLDER_ID) {
+    return DriveApp.getFolderById(DRIVE_FOLDER_ID);
+  }
+  const existing = DriveApp.getFoldersByName('MesaDePartes_Perusano');
+  if (existing.hasNext()) {
+    return existing.next();
+  }
+  return DriveApp.createFolder('MesaDePartes_Perusano');
+}
+
+function processAttachments(rawList, orderCode) {
+  const result = {
+    blobs: [],
+    driveLinks: [],
+    summaryNames: [],
+    totalBytes: 0,
+    usedDrive: false
+  };
+
+  if (!Array.isArray(rawList) || rawList.length === 0) return result;
+  if (rawList.length > 5) {
+    throw new Error('Máximo 5 archivos por expediente.');
+  }
+
+  for (let i = 0; i < rawList.length; i++) {
+    const item = rawList[i] || {};
+    const safeName = sanitizeFilename(item.name);
+    const dotIdx = safeName.lastIndexOf('.');
+    const ext = dotIdx !== -1 ? safeName.slice(dotIdx + 1).toLowerCase() : '';
+    if (!ALLOWED_EXT[ext]) {
+      throw new Error('Formato de archivo no permitido: ' + safeName);
+    }
+    if (!item.dataBase64 || typeof item.dataBase64 !== 'string') {
+      throw new Error('Archivo vacío o dañado: ' + safeName);
+    }
+
+    const bytes = Utilities.base64Decode(item.dataBase64);
+    if (bytes.length === 0 || bytes.length > MAX_FILE_BYTES) {
+      throw new Error('El archivo "' + safeName + '" supera el límite permitido de 25 MB.');
+    }
+    if (!matchesMagicBytes(bytes, ext)) {
+      throw new Error('La firma binaria de "' + safeName + '" no corresponde al formato declarado.');
+    }
+
+    const mime = ALLOWED_EXT[ext];
+    const blob = Utilities.newBlob(bytes, mime, safeName);
+    result.blobs.push(blob);
+    result.totalBytes += bytes.length;
+    const desc = item.description ? ' — ' + sanitizeField(item.description, 120, false) : '';
+    result.summaryNames.push(safeName + ' (' + formatBytes(bytes.length) + ')' + desc);
+  }
+
+  if (result.totalBytes > MAX_EMAIL_ATTACH_BYTES) {
+    const folder = getOrCreateDriveFolder();
+    const expFolder = folder.createFolder(orderCode);
+    for (let j = 0; j < result.blobs.length; j++) {
+      const file = expFolder.createFile(result.blobs[j]);
+      result.driveLinks.push({
+        name: file.getName(),
+        url: file.getUrl()
+      });
+    }
+    result.blobs = [];
+    result.usedDrive = true;
+  }
+
+  return result;
+}
+
+function appendAuditRow(record) {
+  if (!AUDIT_SHEET_ID) return;
+  try {
+    const ss = SpreadsheetApp.openById(AUDIT_SHEET_ID);
+    let sheet = ss.getSheetByName('Bitacora_Solicitudes');
+    if (!sheet) {
+      sheet = ss.insertSheet('Bitacora_Solicitudes');
+      sheet.appendRow([
+        'Fecha_Lima',
+        'Fecha_ISO_UTC',
+        'Canal',
+        'Codigo_Orden',
+        'Area_Destino',
+        'Resumen_Principal',
+        'Contacto',
+        'Telefono',
+        'Correo',
+        'Ubicacion_o_Adjuntos',
+        'Version_Politica',
+        'Base_Legal',
+        'Ruta_Origen'
+      ]);
+    }
+    sheet.appendRow([
+      safeSheetCell(record.timestampLima),
+      safeSheetCell(record.consentTimestampISO),
+      safeSheetCell(record.channel),
+      safeSheetCell(record.orderCode),
+      safeSheetCell(record.areaLabel),
+      safeSheetCell(record.summary),
+      safeSheetCell(record.contactName),
+      safeSheetCell(record.phone),
+      safeSheetCell(record.email),
+      safeSheetCell(record.location),
+      safeSheetCell(record.policyVersion),
+      safeSheetCell(record.consentBasis),
+      safeSheetCell(record.sourceRoute)
+    ]);
+  } catch (err) {
+    Logger.log('Error al registrar en Bitacora_Solicitudes: ' + err);
+  }
 }
 
 function doGet() {
   return buildJsonResponse({
     ok: true,
-    service: 'Perú Sano SRL - Receptor Operativo Activo'
+    status: 'active',
+    timestamp: getLimaTimestamp()
   });
+}
+
+function buildRowsHtml(rows) {
+  return rows
+    .filter(function (item) {
+      return item && item.value !== undefined && item.value !== '';
+    })
+    .map(function (item) {
+      const valueStyle = item.highlight
+        ? 'font-weight:800;color:#006200;font-size:15px;'
+        : 'color:#09090B;font-weight:600;';
+      return (
+        '<tr style="border-bottom:1px solid #E4E4E7;">' +
+        '<td style="font-weight:700;color:#3F3F46;width:38%;padding:9px 8px;vertical-align:top;">' +
+        escapeHtml(item.label) +
+        ':</td>' +
+        '<td style="' +
+        valueStyle +
+        'padding:9px 8px;vertical-align:top;">' +
+        (item.rawHtml ? item.rawHtml : escapeHtml(item.value)) +
+        '</td></tr>'
+      );
+    })
+    .join('');
+}
+
+function buildEmailTemplate(config) {
+  const accent = config.accentColor || '#006200';
+  return (
+    '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8" /></head>' +
+    '<body style="margin:0;padding:24px;background-color:#FAFAFA;font-family:Arial,Helvetica,sans-serif;color:#09090B;">' +
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;margin:0 auto;background:#FFFFFF;border:1px solid #E4E4E7;">' +
+    '<tr><td style="background:' +
+    accent +
+    ';padding:22px 28px;color:#FFFFFF;border-bottom:4px solid #FFC800;">' +
+    '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#B5FF00;">' +
+    escapeHtml(config.badge) +
+    '</div>' +
+    '<div style="font-size:20px;font-weight:800;margin-top:4px;">' +
+    escapeHtml(config.title) +
+    '</div>' +
+    '</td></tr>' +
+    '<tr><td style="padding:24px 28px;">' +
+    '<div style="border-left:4px solid #006200;background:#F2FAF0;padding:12px 16px;margin-bottom:20px;">' +
+    '<div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#004D00;letter-spacing:0.6px;">Código de Cargo / Registro</div>' +
+    '<div style="font-size:22px;font-weight:800;color:#09090B;margin-top:2px;">' +
+    escapeHtml(config.orderCode) +
+    '</div></div>' +
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:14px;">' +
+    buildRowsHtml(config.rows) +
+    '</table>' +
+    '<div style="margin-top:20px;padding:14px 16px;background:#FAFAFA;border-left:3px solid #006200;font-size:11px;color:#3F3F46;line-height:1.55;">' +
+    '<strong style="color:#09090B;">Registro de Consentimiento y Trazabilidad (Art. 15° D.S. N° 003-2013-JUS):</strong><br/>' +
+    'Base legal: ' +
+    escapeHtml(config.consentBasis) +
+    '<br/>' +
+    'Política aceptada: ' +
+    escapeHtml(config.policyVersion) +
+    ' • Fecha/Hora Lima: ' +
+    escapeHtml(config.timestampLima) +
+    ' • ISO UTC: ' +
+    escapeHtml(config.consentTimestampISO) +
+    '<br/>' +
+    'Ruta origen: www.perusanoapp.com' +
+    escapeHtml(config.sourceRoute) +
+    '</div>' +
+    '</td></tr>' +
+    '<tr><td style="background:#F4F4F5;padding:16px 28px;border-top:1px solid #E4E4E7;font-size:11px;color:#52525B;line-height:1.5;">' +
+    '<strong>EMPRESA PRESTADORA DE SERVICIOS SANITARIOS Y AMBIENTALES DEL PERU S.R.L. (Perú Sano SRL)</strong><br/>' +
+    'RUC: 20608476408 | Resolución SENASA N° 006260001 | Canal oficial protegido' +
+    '</td></tr></table></body></html>'
+  );
 }
 
 function doPost(e) {
   try {
+    checkServerRateLimit();
+
     const rawBody = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
+    if (rawBody.length > MAX_PAYLOAD_CHARS) {
+      throw new Error('El tamaño de la solicitud excede el límite permitido.');
+    }
+
     const data = JSON.parse(rawBody);
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      throw new Error('Formato de solicitud inválido.');
+    }
+    if (data.website_hp && String(data.website_hp).trim() !== '') {
+      throw new Error('Solicitud rechazada por verificación de seguridad.');
+    }
 
-    const orderCode = escapeHtml(data.orderCode || 'PS-2026-0000');
-    const vehicle = escapeHtml(data.vehicle || 'No especificado');
-    const placa = escapeHtml(data.placa || 'SIN-PLACA');
-    const telefono = escapeHtml(data.telefono || 'No especificado');
-    const ubicacion = escapeHtml(data.ubicacion || 'Por confirmar');
-    const timestamp = escapeHtml(
-      data.timestamp ||
-      Utilities.formatDate(new Date(), 'America/Lima', 'dd/MM/yyyy HH:mm:ss')
+    const channel = sanitizeField(data.channel || '', 30, false).toLowerCase();
+    if (ALLOWED_CHANNELS.indexOf(channel) === -1) {
+      throw new Error('Canal de recepción no autorizado.');
+    }
+
+    const timestampLima = getLimaTimestamp();
+    const consentTimestampISO = new Date().toISOString();
+    const policyVersion = 'PP-v2026.1';
+    const consentBasis = sanitizeField(
+      data.consentBasis || 'Art. 14° inc. 5 Ley N° 29733 (Relación precontractual/contractual)',
+      160,
+      false
     );
-    const userAgent = escapeHtml(data.userAgent || 'Web');
+    const sourceRoute = sanitizeField(data.sourceRoute || '/', 80, false);
 
-    const subject = `URGENTE: Solicitud Certificado SENASA - Placa ${placa} (${orderCode})`;
+    let targetTo = EMAIL_MESA_PARTES;
+    let targetCc = '';
+    let areaLabel = 'Mesa de Partes Virtual';
+    let sendUserReceipt = false;
+    let subject = '';
+    let deliveryNote = '';
+    let orderCode = '';
+    let attachInfo = { blobs: [], driveLinks: [], summaryNames: [], totalBytes: 0, usedDrive: false };
 
-    const htmlBody = `
-      <!DOCTYPE html>
-      <html lang="es">
-      <head>
-        <meta charset="UTF-8" />
-      </head>
-      <body style="margin:0;padding:24px;background-color:#FAF8F2;font-family:Arial,Helvetica,sans-serif;color:#111827;">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;margin:0 auto;background:#ffffff;border:1px solid #E5DEC9;border-radius:14px;overflow:hidden;">
-          <tr>
-            <td style="background:#15803D;padding:22px 28px;text-align:center;color:#ffffff;">
-              <div style="font-size:20px;font-weight:800;letter-spacing:0.3px;">PERÚ SANO SRL</div>
-              <div style="font-size:12px;opacity:0.92;margin-top:4px;">Plataforma Operativa • Nueva Solicitud Digital SENASA</div>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:24px 28px;">
-              <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:16px 18px;margin-bottom:20px;">
-                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#166534;letter-spacing:0.6px;">
-                  Código Oficial de Orden
-                </div>
-                <div style="font-size:22px;font-weight:800;color:#15803D;margin-top:4px;">
-                  ${orderCode}
-                </div>
-              </div>
+    let emailConfig = {
+      orderCode: '',
+      timestampLima: timestampLima,
+      consentTimestampISO: consentTimestampISO,
+      policyVersion: policyVersion,
+      consentBasis: consentBasis,
+      sourceRoute: sourceRoute,
+      accentColor: '#006200',
+      badge: 'PERÚ SANO SRL',
+      title: 'Nueva Solicitud Web',
+      rows: []
+    };
 
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="8" style="border-collapse:collapse;font-size:14px;">
-                <tr style="border-bottom:1px solid #F3F4F6;">
-                  <td style="font-weight:700;color:#374151;width:42%;">Placa del Vehículo:</td>
-                  <td style="font-weight:800;color:#DC2626;font-size:16px;">${placa}</td>
-                </tr>
-                <tr style="border-bottom:1px solid #F3F4F6;">
-                  <td style="font-weight:700;color:#374151;">Tipo de Vehículo:</td>
-                  <td style="color:#111827;font-weight:600;">${vehicle}</td>
-                </tr>
-                <tr style="border-bottom:1px solid #F3F4F6;">
-                  <td style="font-weight:700;color:#374151;">Celular de Contacto:</td>
-                  <td style="color:#111827;font-weight:700;">${telefono}</td>
-                </tr>
-                <tr style="border-bottom:1px solid #F3F4F6;">
-                  <td style="font-weight:700;color:#374151;">Garita / Ubicación:</td>
-                  <td style="color:#111827;">${ubicacion}</td>
-                </tr>
-                <tr>
-                  <td style="font-weight:700;color:#374151;">Fecha y Hora (Lima):</td>
-                  <td style="color:#4B5563;">${timestamp}</td>
-                </tr>
-              </table>
+    let auditSummary = '';
+    let contactName = '';
+    const phone = sanitizeOptionalPhone(data.celular || data.telefono || '');
+    const email = sanitizeEmail(data.correo || '');
+    let location = sanitizeField(data.ubicacion || '', 180, false);
 
-              <div style="margin-top:20px;padding:12px 14px;background:#FAF8F2;border-radius:8px;font-size:11px;color:#6B7280;line-height:1.5;">
-                <strong>Trazabilidad técnica:</strong><br />
-                Origen: www.perusanoapp.com • Entorno: ${userAgent}
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td style="background:#F9FAFB;padding:16px 28px;border-top:1px solid #E5E7EB;font-size:11px;color:#6B7280;line-height:1.5;">
-              <strong>EMPRESA PRESTADORA DE SERVICIOS SANITARIOS Y AMBIENTALES DEL PERU S.R.L.</strong><br />
-              RUC: 20608476408 | Autorización Oficial SENASA N° 006260001
-            </td>
-          </tr>
-        </table>
-      </body>
-      </html>
-    `;
+    if (channel === 'mesa_partes') {
+      if (!email) throw new Error('El correo electrónico es obligatorio para remitir tu cargo.');
+      orderCode = generateServerOrderCode('MPV');
+      const requestedKey = sanitizeField(data.areaKey || 'mesa_partes', 30, false).toLowerCase();
+      const route = AREA_ROUTING[requestedKey] || AREA_ROUTING.mesa_partes;
+      targetTo = route.email;
+      areaLabel = route.label;
+      if (targetTo !== EMAIL_MESA_PARTES) {
+        targetCc = EMAIL_MESA_PARTES;
+      }
 
-    MailApp.sendEmail({
-      to: DESTINO_EMAIL,
+      attachInfo = processAttachments(data.attachments, orderCode);
+      sendUserReceipt = true;
+
+      const tipoPersona = sanitizeField(data.tipoPersona || 'No especificado', 40, false);
+      const documentoId = sanitizeField(data.documentoId || '', 30, false);
+      const remitente = sanitizeField(data.remitente || '', 140, false);
+      const direccion = sanitizeField(data.direccion || '', 180, false);
+      const tipoDocumento = sanitizeField(data.tipoDocumento || '', 120, false);
+      const asunto = sanitizeField(data.asunto || '', 140, false);
+      const mensaje = sanitizeField(data.mensaje || '', 1000, true);
+
+      if (documentoId.length < 8 || remitente.length < 3 || asunto.length < 4 || mensaje.length < 10) {
+        throw new Error('Completa todos los campos obligatorios del expediente.');
+      }
+
+      let adjuntosRow = { label: 'Archivos Adjuntos', value: 'Sin archivos adjuntos' };
+      if (attachInfo.usedDrive && attachInfo.driveLinks.length > 0) {
+        const linksHtml = attachInfo.driveLinks
+          .map(function (l) {
+            return (
+              '<a href="' +
+              escapeHtml(l.url) +
+              '" style="color:#006200;font-weight:700;text-decoration:underline;">' +
+              escapeHtml(l.name) +
+              '</a>'
+            );
+          })
+          .join('<br/>');
+        adjuntosRow = {
+          label: 'Archivos Adjuntos (Archivo seguro >18 MB)',
+          value: attachInfo.summaryNames.join(', '),
+          rawHtml: linksHtml
+        };
+        deliveryNote =
+          'Expediente registrado en ' + areaLabel + '. Copia de cargo enviada a ' + email + '.';
+      } else if (attachInfo.summaryNames.length > 0) {
+        adjuntosRow = {
+          label: 'Archivos Adjuntos (en correo)',
+          value: attachInfo.summaryNames.join(' · ')
+        };
+        deliveryNote =
+          'Expediente y archivos verificados ingresados en ' + areaLabel + '. Copia de cargo remitida a ' + email + '.';
+      } else {
+        deliveryNote =
+          'Expediente registrado en ' + areaLabel + '. Copia de cargo remitida a ' + email + '.';
+      }
+
+      subject = '[MESA DE PARTES ' + orderCode + '] ' + tipoDocumento + ' — ' + asunto;
+      emailConfig.badge = 'MESA DE PARTES VIRTUAL • PERÚ SANO SRL';
+      emailConfig.title = 'Nuevo Expediente Recibido';
+      emailConfig.rows = [
+        { label: 'Área Destinataria', value: areaLabel, highlight: true },
+        { label: 'Trámite', value: tipoDocumento },
+        { label: 'Asunto', value: asunto },
+        { label: 'Administrado / Remitente', value: remitente + ' (' + tipoPersona + ')' },
+        { label: 'Documento de Identidad', value: documentoId },
+        { label: 'Dirección', value: direccion },
+        { label: 'Correo del Remitente', value: email },
+        { label: 'Celular', value: phone },
+        { label: 'Contenido', value: mensaje },
+        adjuntosRow
+      ];
+      auditSummary = tipoDocumento + ' — ' + asunto;
+      contactName = remitente + ' (' + documentoId + ')';
+      location = attachInfo.summaryNames.join(' | ') || 'Sin adjuntos';
+    } else if (channel === 'software') {
+      if (!email) throw new Error('El correo electrónico es obligatorio.');
+      orderCode = generateServerOrderCode('PP');
+      targetTo = EMAIL_MESA_PARTES;
+      targetCc = CC_CORPORATIVO;
+      areaLabel = 'PerusanoApp Software';
+      sendUserReceipt = true;
+
+      const eleccion = sanitizeField(data.eleccion || 'Plan PerusanoApp', 120, false);
+      const empresa = sanitizeField(data.empresa || '', 120, false);
+      if (empresa.length < 2) throw new Error('Ingresa el nombre de tu empresa o contacto.');
+
+      subject = '[PerusanoApp Software] ' + eleccion + ' - ' + empresa + ' (' + orderCode + ')';
+      emailConfig.badge = 'PERUSANOAPP SOFTWARE • ACTIVACIÓN 48 H';
+      emailConfig.title = 'Nueva Solicitud de Suscripción Software';
+      emailConfig.rows = [
+        { label: 'Plan Seleccionado', value: eleccion, highlight: true },
+        { label: 'Empresa o Nombre', value: empresa },
+        { label: 'Correo Corporativo', value: email },
+        { label: 'Celular / WhatsApp', value: phone }
+      ];
+      auditSummary = eleccion;
+      contactName = empresa;
+    } else {
+      if (!email) throw new Error('El correo electrónico es obligatorio para enviar tu constancia.');
+      orderCode = generateServerOrderCode('PS');
+      targetTo = EMAIL_MESA_PARTES;
+      targetCc = CC_CORPORATIVO;
+      areaLabel = 'Saneamiento Ambiental y Flotas';
+      sendUserReceipt = true;
+
+      const eleccion = sanitizeField(data.eleccion || '', 120, false);
+      const identificador = sanitizeField(data.identificador || '', 80, false);
+      if (identificador.length < 3 || location.length < 3) {
+        throw new Error('Completa la placa/local y la ubicación del servicio.');
+      }
+
+      subject = '[Perú Sano Empresas] ' + eleccion + ' - ' + identificador + ' (' + orderCode + ')';
+      emailConfig.badge = 'SANEAMIENTO AMBIENTAL Y FLOTAS • SENASA N° 006260001';
+      emailConfig.title = 'Nueva Solicitud de Servicio y Constancia';
+      emailConfig.rows = [
+        { label: 'Servicio / Unidad', value: eleccion },
+        { label: 'Placa o Nombre del Local', value: identificador, highlight: true },
+        { label: 'Correo Electrónico', value: email },
+        { label: 'Celular / WhatsApp', value: phone },
+        { label: 'Garita / Ubicación', value: location },
+        { label: 'Fecha y Hora (Lima)', value: timestampLima }
+      ];
+      auditSummary = eleccion + ' (' + identificador + ')';
+      contactName = identificador;
+    }
+
+    emailConfig.orderCode = orderCode;
+    const htmlBody = buildEmailTemplate(emailConfig);
+    const mailOptions = {
+      to: targetTo,
       subject: subject,
       htmlBody: htmlBody,
       name: NOMBRE_REMITENTE
+    };
+    if (targetCc) mailOptions.cc = targetCc;
+    if (EMAIL_RESPALDO_BCC) mailOptions.bcc = EMAIL_RESPALDO_BCC;
+    if (email) mailOptions.replyTo = email;
+    if (attachInfo.blobs.length > 0) mailOptions.attachments = attachInfo.blobs;
+
+    try {
+      MailApp.sendEmail(mailOptions);
+    } catch (sendErr) {
+      if (attachInfo.blobs.length > 0 && /too large|limit|size|exceed/i.test(String(sendErr))) {
+        const folder = getOrCreateDriveFolder();
+        const expFolder = folder.createFolder(orderCode);
+        const fallbackLinks = [];
+        for (let k = 0; k < attachInfo.blobs.length; k++) {
+          const f = expFolder.createFile(attachInfo.blobs[k]);
+          fallbackLinks.push(
+            '<a href="' +
+              escapeHtml(f.getUrl()) +
+              '" style="color:#006200;font-weight:700;">' +
+              escapeHtml(f.getName()) +
+              '</a>'
+          );
+        }
+        emailConfig.rows.push({
+          label: 'Enlaces Drive (respaldo automático)',
+          value: 'Ver enlaces',
+          rawHtml: fallbackLinks.join('<br/>')
+        });
+        delete mailOptions.attachments;
+        mailOptions.htmlBody = buildEmailTemplate(emailConfig);
+        MailApp.sendEmail(mailOptions);
+        deliveryNote = 'Expediente registrado en ' + areaLabel + '. Copia de cargo enviada a ' + email + '.';
+      } else {
+        throw sendErr;
+      }
+    }
+
+    if (sendUserReceipt && email) {
+      MailApp.sendEmail({
+        to: email,
+        subject: 'Cargo de Recepción ' + orderCode + ' — Perú Sano SRL',
+        htmlBody: htmlBody,
+        name: NOMBRE_REMITENTE
+      });
+    }
+
+    appendAuditRow({
+      timestampLima: timestampLima,
+      consentTimestampISO: consentTimestampISO,
+      channel: channel,
+      orderCode: orderCode,
+      areaLabel: areaLabel,
+      summary: auditSummary,
+      contactName: contactName,
+      phone: phone,
+      email: email,
+      location: location,
+      policyVersion: policyVersion,
+      consentBasis: consentBasis,
+      sourceRoute: sourceRoute
     });
 
+    // Nunca se devuelven correos internos corporativos en la respuesta pública
     return buildJsonResponse({
       ok: true,
-      orderCode: orderCode
+      orderCode: orderCode,
+      areaLabel: areaLabel,
+      deliveryNote: deliveryNote,
+      timestamp: timestampLima,
+      policyVersion: policyVersion
     });
   } catch (error) {
     return buildJsonResponse({
       ok: false,
-      error: error && error.message ? error.message : 'Error interno en Apps Script'
+      error: error && error.message ? error.message : 'No se pudo procesar la solicitud.'
     });
   }
 }

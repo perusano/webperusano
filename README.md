@@ -1,75 +1,81 @@
-# Perú Sano SRL — Landing Page Oficial (`www.perusanoapp.com`)
+# Perú Sano SRL — Sitio Web Oficial (`www.perusanoapp.com`)
 
-Landing page estática de alta conversión para **EMPRESA PRESTADORA DE SERVICIOS SANITARIOS Y AMBIENTALES DEL PERU S.R.L. (Perú Sano SRL)**, lista para desplegar en **GitHub Pages**.
+Sitio estático multi-ruta para **GitHub Pages** con arquitectura de 7 secciones de alto contraste, separación SEO completa entre **PerusanoApp SaaS** (`/software/`) y **Servicios de Saneamiento Ambiental y Flotas** (`/empresas/`), cumplimiento de **Ley N° 29733**, **D.S. N° 003-2013-JUS**, **D.S. N° 022-2001-SA** y **Resolución SENASA N° 006260001**, y backend por correo electrónico vía **Google Apps Script**.
 
-## Estructura del Proyecto
+## Estructura del Repositorio
 
 ```text
-├── CNAME                          # Dominio personalizado para GitHub Pages (www.perusanoapp.com)
-├── index.html                     # Estructura principal, paleta (crema/verde/rojo), Schema.org y embudo de 3 pasos
+├── CNAME                          # Dominio personalizado GitHub Pages (www.perusanoapp.com)
+├── robots.txt                     # Reglas de rastreo SEO
+├── sitemap.xml                    # Mapa del sitio para Google Search Console
+├── 404.html                       # Página de error limpia con rutas principales
+├── index.html                     # Redirección directa a /software/
+├── software/
+│   └── index.html                 # 7 secciones PerusanoApp SaaS (Ley N° 29733 + formulario 1 paso)
+├── empresas/
+│   └── index.html                 # 7 secciones Saneamiento Ambiental y Flotas (D.S. 022-2001-SA + SENASA)
+├── mesa-de-partes/
+│   └── index.html                 # Mesa de Partes Virtual independiente (adjuntos hasta 25 MB/archivo, cargo MPV-2026-xxxx)
+├── ingresar/
+│   └── index.html                 # Acceso multi-empresa PerusanoApp
+├── privacidad/
+│   └── index.html                 # Política de Privacidad (versión PP-v2026.1)
+├── terminos/
+│   └── index.html                 # Términos comerciales e IGV + Encargo de Tratamiento SaaS
 ├── css/
-│   └── styles.css                 # Animaciones (@keyframes pulse-green, pulse-red) y estilos base modulares
+│   └── styles.css                 # Estilos modulares y acordeón FAQ
 ├── js/
-│   └── funnel.js                  # Controlador del embudo de 3 pasos y envío directo vía Google Apps Script
+│   └── app.js                     # Controlador de módulos auxiliares (Mesa de Partes e Ingresar)
 ├── scripts/
-│   └── google-apps-script.gs      # Receptor directo en Gmail (serviciosanitariosdelperu@gmail.com) con plantilla HTML
-├── assets/
-│   ├── senasa.png                 # Logo oficial SENASA
-│   └── img/
-│       └── hero-desinfeccion.jpg  # Fotografía operativa principal
-└── README.md                      # Guía de activación de correo directo y configuración DNS
+│   └── google-apps-script.gs      # Backend multi-canal hacia correos corporativos @perusanoapp.com
+└── assets/
+    ├── form-submit.js             # Envío compartido de 1 solo paso (KISS/DRY) para /software/ y /empresas/
+    ├── logo.jpeg
+    ├── senasa.png
+    ├── selloperusano.png
+    ├── psano.mp4
+    └── img/
+        ├── hero-desinfeccion.jpg
+        └── perusanoapp-poster.svg # Poster ligero (<5 KB) para carga instantánea del video
 ```
 
 ---
 
-## 1. Activación del Envío Directo desde Gmail (Sin FormSubmit)
+## 1. Actualizar el Backend de Correo Electrónico (`scripts/google-apps-script.gs`)
 
-Para que las solicitudes lleguen al instante (1–2 segundos) con formato HTML corporativo directamente desde **`serviciosanitariosdelperu@gmail.com`** y sin depender de servicios externos lentos:
+Todos los formularios del sitio (`/mesa-de-partes/`, `/software/`, `/empresas/`) envían en formato JSON hacia el Web App de Google Apps Script y enrutan automáticamente a los correos corporativos oficiales:
+- **`mesadepartes@perusanoapp.com`** — Destinatario principal de todas las solicitudes de `/software/` y `/empresas/`, y Mesa de Partes Virtual (adjuntos hasta **25 MB por archivo**).
+- **`gerencia@perusanoapp.com`** — Copia (`CC`) en todas las solicitudes de `/software/` y `/empresas/`, además de contratos y escalamientos.
+- **`administracion@perusanoapp.com`** — Copia (`CC`) en todas las solicitudes de `/software/` y `/empresas/`, además de administración y facturación.
 
-1. Inicia sesión en Google con la cuenta **`serviciosanitariosdelperu@gmail.com`**.
-2. Entra a [https://script.google.com](https://script.google.com) y haz clic en **Nuevo proyecto**.
-3. Borra el contenido por defecto y pega todo el código de [`scripts/google-apps-script.gs`](scripts/google-apps-script.gs).
-4. Guarda el proyecto (Ctrl + S) con el nombre `PeruSano-Receptor`.
-5. Haz clic en **Implementar → Nueva implementación**:
-   - **Tipo:** `Aplicación web`
-   - **Ejecutar como:** `Yo (serviciosanitariosdelperu@gmail.com)`
-   - **Quién tiene acceso:** `Cualquier usuario`
-6. Autoriza los permisos de correo cuando Google lo solicite y copia la **URL de la aplicación web** (termina en `/exec`).
-7. Pega esa URL en la constante `GOOGLE_SCRIPT_URL` al inicio de [`js/funnel.js`](js/funnel.js).
+> **Cómo se entregan archivos de hasta 25 MB sin pérdida:** los adjuntos con peso total ≤ 18 MB se envían directamente adjuntos en el correo; si un expediente supera 18 MB (por ejemplo un PDF de 20–25 MB), Apps Script guarda automáticamente los archivos en la carpeta de Google Drive `MesaDePartes_Perusano` e incluye sus enlaces seguros dentro del correo.
 
-> **Ventajas frente a FormSubmit:**
-> - Envío directo desde los servidores de Google (~1 segundo).
-> - Funciona incluso si pruebas el sitio en local o desde GitHub Pages sin preflight CORS.
-> - Plantilla HTML profesional con código de orden (`PS-2026-XXXX`), codificación UTF-8 limpia y trazabilidad completa.
+Cada envío registra la carga de la prueba del consentimiento (**Art. 15° D.S. N° 003-2013-JUS**: fecha/hora Lima e ISO UTC y versión `PP-v2026.1`).
 
-### Organizar solicitudes en una carpeta (Etiqueta) en Gmail
-Para que cada solicitud entre automáticamente a una carpeta dedicada (ej. `Solicitudes SENASA`):
-1. En Gmail (`serviciosanitariosdelperu@gmail.com`), abre **Configuración (⚙️) → Ver toda la configuración → Filtros y direcciones bloqueadas → Crear un filtro**.
-2. En el campo **Asunto**, escribe: `Solicitud Certificado SENASA` y pulsa **Crear filtro**.
-3. Marca **Aplicar la etiqueta** → selecciona o crea `Solicitudes SENASA` y marca **No marcar nunca como spam** (opcional: **Omitir Recibidos** si deseas que vaya solo a esa carpeta).
-4. Pulsa **Crear filtro**.
+### Pasos para desplegar la nueva versión:
+1. Inicia sesión en [https://script.google.com](https://script.google.com) con la cuenta administradora de correo.
+2. Abre tu proyecto **`PeruSano-Receptor`** (así mantienes la misma URL `/exec` en `assets/form-submit.js` y `js/app.js`).
+3. Reemplaza el código anterior con el contenido completo de [`scripts/google-apps-script.gs`](scripts/google-apps-script.gs).
+4. *(Opcional)* Define `AUDIT_SHEET_ID`, `CERTIFICADOS_SHEET_ID`, `DRIVE_FOLDER_ID` o `EMAIL_RESPALDO_BCC` en las constantes superiores.
+5. Guarda (`Ctrl + S`) → **Implementar → Gestionar implementaciones → Editar (✏️) → Versión: Nueva versión → Implementar** y autoriza los permisos de correo y Drive cuando Google lo solicite.
+
+### Filtros sugeridos en correo corporativo (carpetas automáticas)
+Crea 2 filtros según el asunto del mensaje:
+- Asunto `[PerusanoApp Software]` → Etiqueta `01-SaaS-PerusanoApp`
+- Asunto `[Perú Sano Empresas]` → Etiqueta `02-Empresas-SENASA`
 
 ---
 
-## 2. Configuración DNS para GitHub Pages (`www.perusanoapp.com`)
+## 2. Publicación y Gestión en GitHub Pages
 
-En el panel DNS de su proveedor de dominio (`perusanoapp.com`), configure los siguientes registros:
-
-### Registros `A` (para el dominio raíz `perusanoapp.com` / `@`)
-| Tipo | Host | Valor / Apunta a | TTL |
-| :--- | :--- | :--- | :--- |
-| `A` | `@` | `185.199.108.153` | Automático / 3600 |
-| `A` | `@` | `185.199.109.153` | Automático / 3600 |
-| `A` | `@` | `185.199.110.153` | Automático / 3600 |
-| `A` | `@` | `185.199.111.153` | Automático / 3600 |
-
-### Registro `CNAME` (para el subdominio `www`)
-| Tipo | Host | Valor / Apunta a | TTL |
-| :--- | :--- | :--- | :--- |
-| `CNAME` | `www` | `<tu-usuario-o-org>.github.io` | Automático / 3600 |
-
-### Activación en GitHub
-1. Suba el repositorio a GitHub y vaya a **Settings → Pages**.
-2. En **Build and deployment**, seleccione la rama principal (`main`) y carpeta `/ (root)`.
-3. En **Custom domain**, verifique que aparezca `www.perusanoapp.com` (leído automáticamente desde `CNAME`).
-4. Una vez propagado el DNS, marque **Enforce HTTPS**.
+1. Haz commit y push de los cambios a la rama `main`:
+   ```bash
+   git add .
+   git commit -m "Reestructuración 7 secciones, rutas /software y /empresas, cumplimiento Ley 29733 y SENASA"
+   git push origin main
+   ```
+2. En GitHub → **Settings → Pages**:
+   - **Source:** `Deploy from a branch` → `main` / `/ (root)`.
+   - **Custom domain:** `www.perusanoapp.com` (definido en `CNAME`) con **Enforce HTTPS** activado.
+3. En **Google Search Console**, envía el nuevo sitemap:
+   - `https://www.perusanoapp.com/sitemap.xml`

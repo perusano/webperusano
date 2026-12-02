@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /ingresar/
+Disallow: /scripts/
+
+Sitemap: https://www.perusanoapp.com/sitemap.xml

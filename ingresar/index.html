@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Ingresar a PerusanoApp | Acceso Multi-Empresa</title>
+  <meta name="description" content="Acceso seguro para empresas, técnicos y clientes registrados en PerusanoApp SaaS bajo entorno multi-tenant aislado." />
+  <meta name="robots" content="noindex, follow" />
+  <meta name="theme-color" content="#006200" />
+  <link rel="icon" type="image/png" href="../assets/favicon.png?v=2" />
+  <link rel="canonical" href="https://www.perusanoapp.com/ingresar/" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../assets/theme.js?v=20261219"></script>
+  <link rel="stylesheet" href="../css/styles.css?v=20261219" />
+</head>
+<body class="bg-white text-slate-900 antialiased min-h-screen flex flex-col">
+
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-blanco-300">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
+      <a href="../software/index.html" class="flex items-center gap-2.5 group shrink-0 self-start sm:self-auto" aria-label="Inicio Perú Sano SRL">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden ring-2 ring-verde-600 ring-offset-1 ring-offset-white bg-verde-600 shrink-0">
+          <img src="../assets/logo.jpeg" alt="Logotipo Perú Sano SRL" class="w-full h-full object-cover scale-110" />
+        </div>
+        <span class="text-[15px] sm:text-lg font-extrabold tracking-tight text-slate-900 group-hover:text-verde-700 transition-colors whitespace-nowrap">
+          Perú Sano SRL
+        </span>
+      </a>
+
+      <nav aria-label="Navegación principal" class="flex items-center justify-between sm:justify-end gap-2.5 sm:gap-3.5 text-[11px] sm:text-sm font-extrabold uppercase tracking-normal sm:tracking-wider whitespace-nowrap w-full sm:w-auto border-t border-blanco-300 sm:border-0 pt-2 sm:pt-0">
+        <a href="../software/index.html" class="py-1 text-slate-800 hover:text-verde-700 transition-colors whitespace-nowrap">Software</a>
+        <span aria-hidden="true" class="text-slate-300 font-normal">|</span>
+        <a href="../empresas/index.html" class="py-1 text-slate-800 hover:text-verde-700 transition-colors whitespace-nowrap">Empresas</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 py-12 sm:py-16 bg-blanco-100">
+    <div class="max-w-lg mx-auto px-4 sm:px-6 space-y-8">
+      <div class="space-y-2 border-b border-blanco-300 pb-6">
+        <p class="text-xs font-extrabold uppercase tracking-widest text-verde-700">
+          Entorno Multi-Empresa Aislado
+        </p>
+        <h1 class="text-3xl font-extrabold text-slate-900">Ingresar a PerusanoApp</h1>
+        <p class="text-sm text-slate-600">
+          Identifica tu empresa y correo autorizado para acceder a tu espacio privado o solicitar tu enlace de ingreso.
+        </p>
+      </div>
+
+      <form id="login-tenant-form" class="space-y-4">
+        <div>
+          <label for="login-tenant" class="block text-sm font-bold text-slate-800 mb-1.5">
+            RUC o Código de Empresa <span class="text-verde-700">*</span>
+          </label>
+          <input
+            type="text"
+            id="login-tenant"
+            required
+            placeholder="Ej. 20608476408 o nombre de empresa"
+            class="w-full px-4 py-3 rounded-lg border border-slate-300 bg-blanco-100 text-slate-900 font-semibold focus:border-verde-600"
+          />
+        </div>
+
+        <div>
+          <label for="login-email" class="block text-sm font-bold text-slate-800 mb-1.5">
+            Correo Electrónico Autorizado <span class="text-verde-700">*</span>
+          </label>
+          <input
+            type="email"
+            id="login-email"
+            required
+            placeholder="usuario@tuempresa.pe"
+            class="w-full px-4 py-3 rounded-lg border border-slate-300 bg-blanco-100 text-slate-900 font-semibold focus:border-verde-600"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="w-full bg-amarillo-400 hover:bg-amarillo-500 text-slate-900 font-extrabold text-base py-3.5 rounded-lg transition-colors"
+        >
+          Continuar a mi entorno →
+        </button>
+      </form>
+
+      <div id="login-status" class="hidden" aria-live="polite"></div>
+
+      <div class="pt-5 border-t border-blanco-300 text-sm text-slate-600 flex items-center justify-between gap-4 flex-wrap">
+        <span>¿Aún no tienes cuenta PerusanoApp?</span>
+        <a href="../software/index.html#activar" class="font-extrabold text-verde-700 underline hover:text-verde-800">
+          Elegir plan en 1 minuto →
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- PIE DE PÁGINA UNIFICADO -->
+  <footer class="bg-white text-slate-700 border-t border-blanco-300 pt-12 pb-8 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-8">
+        <div class="lg:col-span-4 space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full overflow-hidden ring-2 ring-verde-600 ring-offset-1 ring-offset-white bg-verde-600 shrink-0">
+              <img src="../assets/logo.jpeg" alt="Logo Perú Sano SRL" class="w-full h-full object-cover scale-110" />
+            </div>
+            <p class="font-extrabold text-base text-slate-900">Perú Sano SRL</p>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed max-w-sm">
+            EMPRESA PRESTADORA DE SERVICIOS SANITARIOS Y AMBIENTALES DEL PERU S.R.L.
+          </p>
+          <p class="text-xs font-bold text-slate-800">
+            RUC: 20608476408 · Habilitación SENASA N° 006260001
+          </p>
+        </div>
+
+        <div class="lg:col-span-3 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Servicios</h3>
+          <ul class="space-y-2 text-xs font-semibold text-slate-600">
+            <li><a href="../software/index.html" class="hover:text-verde-800 hover:underline">PerusanoApp SaaS (Software)</a></li>
+            <li><a href="../empresas/index.html" class="hover:text-verde-800 hover:underline">Saneamiento Ambiental</a></li>
+            <li><a href="../empresas/index.html#solicitud" class="hover:text-verde-800 hover:underline">Desinfección Vehicular 24/7</a></li>
+            <li><a href="../empresas/index.html#solicitud" class="hover:text-verde-800 hover:underline">Reservorios y Cuarentenario SENASA</a></li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-3 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Contacto</h3>
+          <ul class="space-y-2 text-xs font-semibold text-slate-600">
+            <li><a href="../mesa-de-partes/index.html" target="_blank" rel="noopener noreferrer" class="text-verde-700 hover:text-verde-800 hover:underline font-bold">Mesa de Partes Virtual →</a></li>
+            <li class="text-slate-500 font-medium">Canal cifrado 24/7 (Ley N° 29733)</li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-2 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Legal</h3>
+          <ul class="space-y-2 text-xs font-semibold text-slate-600">
+            <li><a href="../privacidad/index.html" target="_blank" rel="noopener noreferrer" class="hover:text-verde-800 hover:underline">Política de Privacidad</a></li>
+            <li><a href="../terminos/index.html" target="_blank" rel="noopener noreferrer" class="hover:text-verde-800 hover:underline">Términos de Servicio</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 border-t border-blanco-300">
+        <p class="text-xs text-slate-500">© 2026 Perú Sano SRL. Todos los derechos reservados.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/security.js?v=20261220"></script>
+  <script src="../js/app.js?v=20261220"></script>
+</body>
+</html>
