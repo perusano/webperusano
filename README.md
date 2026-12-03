@@ -27,7 +27,7 @@ Sitio estático multi-ruta para **GitHub Pages** con arquitectura de 7 secciones
 ├── js/
 │   └── app.js                     # Controlador de módulos auxiliares (Mesa de Partes e Ingresar)
 ├── scripts/
-│   └── google-apps-script.gs      # Backend multi-canal hacia correos corporativos @perusanoapp.com
+│   └── google-apps-script.gs      # Backend multi-canal hacia correos corporativos vía PropertiesService
 └── assets/
     ├── form-submit.js             # Envío compartido de 1 solo paso (KISS/DRY) para /software/ y /empresas/
     ├── logo.jpeg
@@ -43,10 +43,11 @@ Sitio estático multi-ruta para **GitHub Pages** con arquitectura de 7 secciones
 
 ## 1. Actualizar el Backend de Correo Electrónico (`scripts/google-apps-script.gs`)
 
-Todos los formularios del sitio (`/mesa-de-partes/`, `/software/`, `/empresas/`) envían en formato JSON hacia el Web App de Google Apps Script y enrutan automáticamente a los correos corporativos oficiales:
-- **`mesadepartes@perusanoapp.com`** — Destinatario principal de todas las solicitudes de `/software/` y `/empresas/`, y Mesa de Partes Virtual (adjuntos hasta **25 MB por archivo**).
-- **`gerencia@perusanoapp.com`** — Copia (`CC`) en todas las solicitudes de `/software/` y `/empresas/`, además de contratos y escalamientos.
-- **`administracion@perusanoapp.com`** — Copia (`CC`) en todas las solicitudes de `/software/` y `/empresas/`, además de administración y facturación.
+Todos los formularios del sitio (`/mesa-de-partes/`, `/software/`, `/empresas/`) envían en formato JSON hacia el Web App de Google Apps Script y enrutan automáticamente usando **Propiedades del Script** (`PropertiesService`, cero correos o URLs quemadas en código):
+- **`EMAIL_MESA_PARTES`** — Destinatario principal de las solicitudes de `/software/`, `/empresas/` y Mesa de Partes Virtual (adjuntos hasta **25 MB por archivo**).
+- **`EMAIL_GERENCIA`** — Copia (`CC`) en solicitudes comerciales, contratos y escalamientos.
+- **`EMAIL_ADMINISTRACION`** — Copia (`CC`) en solicitudes comerciales, administración y facturación.
+- **`SUNAT_API_TEMPLATE`** — Plantilla HTTPS con `{numero}` para validación server-side de RUC y razón social en Mesa de Partes Virtual.
 
 > **Cómo se entregan archivos de hasta 25 MB sin pérdida:** los adjuntos con peso total ≤ 18 MB se envían directamente adjuntos en el correo; si un expediente supera 18 MB (por ejemplo un PDF de 20–25 MB), Apps Script guarda automáticamente los archivos en la carpeta de Google Drive `MesaDePartes_Perusano` e incluye sus enlaces seguros dentro del correo.
 

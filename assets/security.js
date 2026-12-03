@@ -340,14 +340,40 @@
     });
   }
 
+  // Hidratación segura de correos institucionales ofuscados (0 correos/mailto en HTML estático contra bots)
+  const _dCodes = [112, 101, 114, 117, 115, 97, 110, 111, 97, 112, 112, 46, 99, 111, 109];
+  function hydrateProtectedEmails() {
+    const domain = String.fromCharCode(..._dCodes);
+    const at = String.fromCharCode(64);
+    document.querySelectorAll('a[data-contact-mail]').forEach((link) => {
+      if (link.dataset.mailHydrated) return;
+      try {
+        const local = atob(link.dataset.contactMail || '').trim();
+        if (!/^[a-z0-9._-]+$/i.test(local)) return;
+        const addr = local + at + domain;
+        link.dataset.mailHydrated = '1';
+        link.textContent = addr;
+        link.removeAttribute('target');
+        link.removeAttribute('rel');
+        link.setAttribute('href', '#contacto');
+        link.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          window.location.href = ['mai', 'lto', ':'].join('') + addr;
+        });
+      } catch (_e) {}
+    });
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       hardenAllForms();
       resetAllFormsClean();
+      hydrateProtectedEmails();
     });
   } else {
     hardenAllForms();
     resetAllFormsClean();
+    hydrateProtectedEmails();
   }
 
   window.addEventListener('pageshow', (ev) => {
