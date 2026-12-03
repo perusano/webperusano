@@ -27,8 +27,26 @@
     'footer.terms': 'Terms of Service',
     'footer.copy': '© 2026 Perú Sano SRL. All rights reserved.',
 
+    // Página raíz / (Marca Perú Sano SRL / PerusanoApp)
+    'home.title': 'Perú Sano SRL | Pest Control Software & SENASA',
+    'home.eyebrow': 'Perú Sano SRL · Tax ID 20608476408 · SENASA Resolution No. 006260001',
+    'home.h1.a': 'Technology for pest control companies and ',
+    'home.h1.b': 'official sanitation services.',
+    'home.sub': 'Choose the division you need: our white-label PerusanoApp SaaS platform or official environmental sanitation and SENASA certification services for facilities and fleets.',
+    'home.sw.k': '01 · SaaS Software Division',
+    'home.sw.h2.a': 'Pest Control Software in Peru — ',
+    'home.sw.h2.b': 'PerusanoApp',
+    'home.sw.p': 'Offline-First Web + Android App with white label, PIN-signed PDF reports, and QR IPM floor plans. Ready for Peru, Brazil, Colombia, USA, Chile, and Argentina from $50 USD/month.',
+    'home.sw.cta': 'Go to PerusanoApp Software',
+    'home.emp.k': '02 · Corporate Services Division',
+    'home.emp.h2.a': 'SENASA Certificate & ',
+    'home.emp.h2.b': 'Environmental Sanitation',
+    'home.emp.p': 'Pest control, rodent control, disinfection, water tank cleaning, and 24/7 quarantine vehicle disinfection under D.S. 022-2001-SA and SENASA Resolution No. 006260001.',
+    'home.emp.cta': 'Go to Corporate Services',
+    'home.mpv.note': 'Need to submit a filing, contract, official notice, or invoice?',
+
     // Página /software/
-    'sw.title': 'PerusanoApp SaaS | Digitize Your Pest Control Business in 48 Hours',
+    'sw.title': 'Pest Control Software in Peru & LATAM | PerusanoApp',
     'sw.hero.eyebrow': 'Web + Offline-First Android App • White Label',
     'sw.hero.h1.a': 'Digitize your pest control company in 48 hours and deliver official PDF reports from the field, ',
     'sw.hero.h1.b': 'even without internet.',
@@ -141,7 +159,7 @@
     'sw.s7.cta': 'Activate my company',
 
     // Página /empresas/
-    'emp.title': 'Perú Sano SRL | Environmental Sanitation & Official SENASA Vehicle Disinfection',
+    'emp.title': 'SENASA Certificate & Sanitation Services | Perú Sano SRL',
     'emp.hero.eyebrow': 'Environmental Sanitation & Quarantine Treatments',
     'emp.hero.h1.a': 'Environmental sanitation and vehicle disinfection with ',
     'emp.hero.h1.b': 'immediate official validity.',

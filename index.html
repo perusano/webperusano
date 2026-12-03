@@ -3,25 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>PerusanoApp SaaS | Software de Control de Plagas Sin Internet &amp; Saneamiento Ambiental — Perú Sano SRL</title>
+  <title>Perú Sano SRL | Software de Control de Plagas y SENASA</title>
   <meta
     name="description"
-    content="Software Web + App Android Offline-First con marca blanca para empresas de control de plagas en Perú, Brasil, Colombia, EE. UU., Chile y Argentina desde $50 USD/mes. Saneamiento ambiental y desinfección vehicular SENASA."
+    content="Perú Sano SRL (RUC 20608476408) y PerusanoApp: elige entre nuestro Software de Control de Plagas en Perú o nuestros servicios de Saneamiento Ambiental con Certificado SENASA."
   />
   <meta
     name="keywords"
-    content="software control de plagas, app fumigación sin internet, software saneamiento ambiental, PerusanoApp, app Android control de plagas offline, planos MIP con QR, marca blanca control de plagas, pest control software offline, desinfección vehicular SENASA, limpieza reservorios de agua Perú"
+    content="Perú Sano SRL, PerusanoApp, Perú Sano RUC 20608476408, software control de plagas Perú Sano, saneamiento ambiental Perú Sano, Resolución SENASA 006260001"
   />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="author" content="Perú Sano SRL" />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
   <link rel="icon" type="image/png" href="./assets/favicon.png?v=2" />
-  <link rel="canonical" href="https://www.perusanoapp.com/software/" />
-  <link rel="alternate" hreflang="es" href="https://www.perusanoapp.com/software/" />
-  <link rel="alternate" hreflang="en" href="https://www.perusanoapp.com/software/?lang=en" />
-  <link rel="alternate" hreflang="x-default" href="https://www.perusanoapp.com/software/" />
+  <link rel="canonical" href="https://www.perusanoapp.com/" />
+  <link rel="alternate" hreflang="es" href="https://www.perusanoapp.com/" />
+  <link rel="alternate" hreflang="en" href="https://www.perusanoapp.com/?lang=en" />
+  <link rel="alternate" hreflang="x-default" href="https://www.perusanoapp.com/" />
 
   <!-- Open Graph / WhatsApp Rich Preview (1200x630 JPEG) -->
   <meta property="og:type" content="website" />
@@ -29,30 +30,220 @@
   <meta property="og:locale" content="es_PE" />
   <meta property="og:locale:alternate" content="en_US" />
   <meta property="og:url" content="https://www.perusanoapp.com/" />
-  <meta property="og:title" content="PerusanoApp SaaS | Software de Control de Plagas Sin Internet (Desde $50 USD)" />
+  <meta property="og:title" content="Perú Sano SRL | Software de Control de Plagas y SENASA" />
   <meta
     property="og:description"
-    content="Digitaliza tu empresa de control de plagas en 48 horas con reportes PDF oficiales y QR sin internet. Listo para Perú, Brasil, Colombia, EE. UU., Chile y Argentina."
+    content="Elige PerusanoApp (software offline para empresas de control de plagas) o Perú Sano SRL Empresas (saneamiento ambiental y certificado SENASA)."
   />
   <meta property="og:image" content="https://www.perusanoapp.com/assets/img/og-perusano.jpg" />
   <meta property="og:image:secure_url" content="https://www.perusanoapp.com/assets/img/og-perusano.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="PerusanoApp SaaS — Software Offline-First de Control de Plagas y Saneamiento Ambiental Perú Sano SRL" />
+  <meta property="og:image:alt" content="Perú Sano SRL y PerusanoApp — Software de Control de Plagas y Servicios con Certificado SENASA" />
 
   <!-- Twitter / X Large Image Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="PerusanoApp SaaS | Software de Control de Plagas Sin Internet" />
-  <meta name="twitter:description" content="Web + App Android Offline-First con marca blanca desde $50 USD/mes. Listo para Latinoamérica y EE. UU." />
+  <meta name="twitter:title" content="Perú Sano SRL | Software de Control de Plagas y SENASA" />
+  <meta name="twitter:description" content="Dos líneas especializadas: PerusanoApp SaaS (control de plagas sin internet) y Perú Sano SRL Empresas (certificado SENASA y saneamiento ambiental)." />
   <meta name="twitter:image" content="https://www.perusanoapp.com/assets/img/og-perusano.jpg" />
 
-  <meta http-equiv="refresh" content="0; url=./software/index.html" />
-  <script src="./assets/redirect.js?v=20261220"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./assets/theme.js?v=20261219"></script>
+  <link rel="stylesheet" href="./css/styles.css?v=20261224" />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://www.perusanoapp.com/#organization",
+          "name": "Perú Sano SRL",
+          "alternateName": "PerusanoApp",
+          "legalName": "EMPRESA PRESTADORA DE SERVICIOS SANITARIOS Y AMBIENTALES DEL PERU S.R.L.",
+          "url": "https://www.perusanoapp.com/",
+          "logo": "https://www.perusanoapp.com/assets/logo.jpeg",
+          "taxID": "20608476408"
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://www.perusanoapp.com/#website",
+          "name": "Perú Sano SRL · PerusanoApp",
+          "url": "https://www.perusanoapp.com/",
+          "publisher": { "@id": "https://www.perusanoapp.com/#organization" },
+          "inLanguage": ["es-PE", "en"]
+        },
+        {
+          "@type": "ItemList",
+          "name": "Divisiones Oficiales de Perú Sano SRL",
+          "itemListElement": [
+            {
+              "@type": "SiteNavigationElement",
+              "position": 1,
+              "name": "Software de Control de Plagas en Perú | PerusanoApp",
+              "description": "Plataforma Web + App Android Offline-First con marca blanca para empresas de control de plagas.",
+              "url": "https://www.perusanoapp.com/software/"
+            },
+            {
+              "@type": "SiteNavigationElement",
+              "position": 2,
+              "name": "Certificado SENASA y Saneamiento Ambiental | Perú Sano SRL",
+              "description": "Servicios de saneamiento ambiental D.S. 022-2001-SA y desinfección vehicular oficial con Resolución SENASA N° 006260001.",
+              "url": "https://www.perusanoapp.com/empresas/"
+            },
+            {
+              "@type": "SiteNavigationElement",
+              "position": 3,
+              "name": "Mesa de Partes Virtual",
+              "description": "Canal oficial 24/7 para presentación de expedientes y trámites documentarios.",
+              "url": "https://www.perusanoapp.com/mesa-de-partes/"
+            }
+          ]
+        }
+      ]
+    }
+  </script>
 </head>
-<body>
-  <noscript>
-    <p><a href="./software/index.html">Continuar a PerusanoApp Software</a></p>
-  </noscript>
+<body data-i18n-title="home.title" class="bg-white text-slate-900 antialiased selection:bg-verde-600 selection:text-white min-h-screen flex flex-col">
+
+  <!-- Barra superior fija de color claro -->
+  <header class="sticky top-0 z-30 bg-white border-b border-blanco-300">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-3 sm:py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-2.5 sm:gap-4">
+      <a href="./index.html" data-web-path="/" class="order-1 flex items-center gap-2.5 group shrink-0" aria-label="Inicio Perú Sano SRL">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden ring-2 ring-verde-600/30 bg-verde-600 shrink-0">
+          <img src="./assets/logo.jpeg" alt="Logotipo Perú Sano SRL" class="w-full h-full object-cover scale-110" />
+        </div>
+        <span class="text-[15px] sm:text-lg font-extrabold tracking-tight text-slate-900 group-hover:text-verde-700 transition-colors whitespace-nowrap">
+          Perú Sano SRL
+        </span>
+      </a>
+
+      <nav aria-label="Navegación principal" class="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto flex items-center justify-center sm:justify-end gap-3 sm:gap-3.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider whitespace-nowrap border-t border-blanco-300 sm:border-0 pt-2.5 sm:pt-0">
+        <a href="./software/index.html" data-web-path="/software/" data-i18n="nav.software" class="py-1 text-slate-700 hover:text-verde-700 transition-colors whitespace-nowrap">Software</a>
+        <span aria-hidden="true" class="text-slate-300 font-normal">|</span>
+        <a href="./empresas/index.html" data-web-path="/empresas/" data-i18n="nav.empresas" class="py-1 text-slate-700 hover:text-verde-700 transition-colors whitespace-nowrap">Empresas</a>
+      </nav>
+
+      <div role="group" aria-label="Selector de idioma" class="order-2 sm:order-3 inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold tracking-wider shrink-0">
+        <span aria-hidden="true" class="hidden sm:inline text-slate-300 font-normal mr-2">|</span>
+        <button type="button" data-lang-btn="es" data-lang-theme="light" aria-pressed="true" class="bg-transparent border-0 p-1 text-verde-700 underline underline-offset-4 hover:text-verde-700 transition-colors cursor-pointer">ES</button>
+        <span aria-hidden="true" class="text-slate-300 font-normal">/</span>
+        <button type="button" data-lang-btn="en" data-lang-theme="light" aria-pressed="false" class="bg-transparent border-0 p-1 text-slate-500 hover:text-verde-700 transition-colors cursor-pointer">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 bg-verde-900 text-white">
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20 space-y-10">
+      <div class="max-w-3xl space-y-4">
+        <p data-i18n="home.eyebrow" class="text-xs font-extrabold uppercase tracking-widest text-lima-400">
+          Perú Sano SRL · RUC 20608476408 · Resolución SENASA N° 006260001
+        </p>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-[1.1] tracking-tight">
+          <span data-i18n="home.h1.a">Tecnología para empresas de control de plagas y </span><span data-i18n="home.h1.b" class="italic text-lima-400">servicios sanitarios oficiales.</span>
+        </h1>
+        <p data-i18n="home.sub" class="text-sm sm:text-base text-slate-200 leading-relaxed">
+          Selecciona la división que necesitas: plataforma digital marca blanca PerusanoApp o servicios de saneamiento ambiental y certificación SENASA para locales y flotas.
+        </p>
+      </div>
+
+      <!-- Dos divisiones independientes con intención de búsqueda diferenciada -->
+      <div class="grid lg:grid-cols-2 gap-6">
+        <!-- División 1: /software/ -->
+        <article class="border border-lima-400/45 bg-verde-950/60 p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div class="space-y-4">
+            <p data-i18n="home.sw.k" class="text-xs font-extrabold uppercase tracking-widest text-lima-400">
+              01 · División Software SaaS
+            </p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+              <span data-i18n="home.sw.h2.a">Software de Control de Plagas en Perú — </span><span data-i18n="home.sw.h2.b" class="italic text-lima-400">PerusanoApp</span>
+            </h2>
+            <p data-i18n="home.sw.p" class="text-sm sm:text-base text-slate-200 leading-relaxed">
+              Web + App Android Offline-First con marca blanca, reportes PDF con firma PIN y planos MIP con QR. Listo para operar en Perú, Brasil, Colombia, EE. UU., Chile y Argentina desde $50 USD/mes.
+            </p>
+          </div>
+          <div>
+            <a
+              href="./software/index.html"
+              data-web-path="/software/"
+              class="inline-flex items-center justify-center gap-3 bg-amarillo-400 hover:bg-amarillo-500 text-slate-900 font-extrabold uppercase tracking-[0.14em] text-xs sm:text-[13px] px-7 py-4 rounded-none transition-colors w-full sm:w-auto"
+            >
+              <span data-i18n="home.sw.cta">Ir a PerusanoApp Software</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- División 2: /empresas/ -->
+        <article class="border border-amarillo-400/45 bg-verde-950/60 p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-4 flex-wrap">
+              <p data-i18n="home.emp.k" class="text-xs font-extrabold uppercase tracking-widest text-amarillo-400">
+                02 · División Servicios Empresas
+              </p>
+              <div class="bg-white rounded px-2.5 py-1 inline-flex items-center">
+                <img src="./assets/senasa.png" alt="Logo oficial SENASA Perú" class="h-6 w-auto object-contain" />
+              </div>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+              <span data-i18n="home.emp.h2.a">Certificado SENASA y </span><span data-i18n="home.emp.h2.b" class="italic text-lima-400">Saneamiento Ambiental</span>
+            </h2>
+            <p data-i18n="home.emp.p" class="text-sm sm:text-base text-slate-200 leading-relaxed">
+              Desinsectación, desratización, desinfección, limpieza de reservorios de agua y desinfección vehicular cuarentenaria 24/7 bajo D.S. 022-2001-SA y Resolución SENASA N° 006260001.
+            </p>
+          </div>
+          <div>
+            <a
+              href="./empresas/index.html"
+              data-web-path="/empresas/"
+              class="inline-flex items-center justify-center gap-3 bg-amarillo-400 hover:bg-amarillo-500 text-slate-900 font-extrabold uppercase tracking-[0.14em] text-xs sm:text-[13px] px-7 py-4 rounded-none transition-colors w-full sm:w-auto"
+            >
+              <span data-i18n="home.emp.cta">Ir a Servicios Empresas</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
+      </div>
+
+      <!-- Acceso rápido a Mesa de Partes Virtual -->
+      <div class="border-t border-white/15 pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <p data-i18n="home.mpv.note" class="text-xs sm:text-sm text-slate-300 font-medium">
+          ¿Necesitas presentar un expediente, contrato, oficio o factura?
+        </p>
+        <a
+          href="./mesa-de-partes/index.html"
+          data-web-path="/mesa-de-partes/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-3 border border-white/55 hover:border-lima-400 bg-verde-900/45 text-white hover:text-lima-400 font-extrabold uppercase tracking-[0.14em] text-xs px-6 py-3 rounded-none transition-colors"
+        >
+          <span data-i18n="sw.hero.mpv">Mesa de partes</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white text-slate-700 border-t border-blanco-300 py-8 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+      <p data-i18n="mpv.footer.copy" class="font-semibold text-slate-600">
+        © 2026 Perú Sano SRL · RUC 20608476408 · Habilitación SENASA N° 006260001
+      </p>
+      <div class="flex flex-wrap items-center gap-4 font-semibold text-slate-600">
+        <a href="./software/index.html" data-web-path="/software/" data-i18n="nav.software" class="hover:text-verde-800 hover:underline">Software</a>
+        <a href="./empresas/index.html" data-web-path="/empresas/" data-i18n="nav.empresas" class="hover:text-verde-800 hover:underline">Empresas</a>
+        <a href="./privacidad/index.html" data-web-path="/privacidad/" target="_blank" rel="noopener noreferrer" data-i18n="footer.privacy" class="hover:text-verde-800 hover:underline">Política de Privacidad</a>
+        <a href="./terminos/index.html" data-web-path="/terminos/" target="_blank" rel="noopener noreferrer" data-i18n="footer.terms" class="hover:text-verde-800 hover:underline">Términos de Servicio</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./assets/route-fix.js?v=20261220"></script>
+  <script src="./assets/i18n.js?v=20261226"></script>
 </body>
 </html>
