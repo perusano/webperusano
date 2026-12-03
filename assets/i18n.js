@@ -27,25 +27,14 @@
     'footer.terms': 'Terms of Service',
     'footer.copy': '© 2026 Perú Sano SRL. All rights reserved.',
 
-    // Página raíz / (Hero con doble tarjeta-buscador rectangular — Marca Perú Sano SRL)
+    // Página raíz / (Hero cero fricción con 2 tarjetas compactas — Marca Perú Sano SRL)
     'home.title': 'Perú Sano SRL | Pest Control Software & SENASA',
     'home.eyebrow': 'Perú Sano SRL · Tax ID 20608476408 · SENASA Resolution No. 006260001',
-    'home.h1.a': 'Pest Control Software and ',
-    'home.h1.b': 'Environmental Sanitation',
+    'home.h1.a': 'Pest control and ',
+    'home.h1.b': 'environmental sanitation',
     'home.f.lbl1': 'What do you need?',
-    'home.f.cta': 'Go',
-    'home.sw.k': '01 · PerusanoApp SaaS',
-    'home.sw.badge': 'From $50 USD / mo',
     'home.sw.title': 'Pest Control Software',
-    'home.sw.p': 'Offline-First Web + Android App with white label, PIN signatures, and QR IPM floor plans. Ready for Peru, Brazil, Colombia, USA, Chile, and Argentina.',
-    'home.sw.f1': 'Plan or module',
-    'home.sw.f2': 'Country',
-    'home.emp.k': '02 · SENASA Certificate',
     'home.emp.title': 'Environmental Sanitation',
-    'home.emp.p': 'Pest control, rodent control, water tank cleaning, and 24/7 vehicle disinfection with SENASA Resolution No. 006260001 and QR certificate.',
-    'home.emp.f1': 'Sanitation service',
-    'home.emp.f2': 'Coverage',
-    'home.mpv.note': 'Official filings, contracts, or invoices?',
 
     // Página /software/
     'sw.title': 'Pest Control Software in Peru & LATAM | PerusanoApp',
