@@ -158,6 +158,18 @@ details.faq-item[open] .faq-chevron {
   }
 }
 
+/* Velo cinematográfico para Split Hero dual en portada raíz (/) */
+.hero-split-scrim {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(0, 26, 4, 0.42) 0%,
+      rgba(0, 26, 4, 0.22) 32%,
+      rgba(0, 30, 5, 0.72) 64%,
+      rgba(0, 24, 4, 0.96) 100%
+    );
+}
+
 /* Foco visible accesible */
 a:focus-visible,
 button:focus-visible,
