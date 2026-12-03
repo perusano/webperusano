@@ -1,47 +1,59 @@
 /**
  * Perú Sano SRL (www.perusanoapp.com)
- * Backend Receptor Seguro Multi-Canal + Mesa de Partes Virtual (Google Apps Script Web App)
+ * Backend Receptor Seguro Multi-Canal + Mesa de Partes Virtual + Validación SUNAT (Google Apps Script Web App)
  *
- * Seguridad implementada (OWASP ASVS / Ley N° 29733):
+ * Seguridad extrema implementada (OWASP ASVS / Ley N° 29733 / Cero Hardcoding):
+ *  - Cero hardcoding: todos los correos, APIs externas, tokens, hojas y carpetas se leen exclusivamente
+ *    desde Propiedades del Script (PropertiesService), nunca en código fuente ni en el frontend.
  *  - Enrutamiento opaco por clave interna (areaKey): nunca se aceptan correos destino del cliente ni se devuelven correos internos en JSON.
- *  - Lista blanca estricta de canales (software, empresas, mesa_partes).
+ *  - Lista blanca estricta de canales (software, empresas, mesa_partes, validar_documento).
+ *  - Validación matemática oficial SUNAT Módulo 11 + consulta segura server-side con caché (CacheService) y protección anti-SSRF.
  *  - Validación de longitud, formato, detección activa de XSS/scripts/inyección de cabeceras y neutralización de CSV/Sheet Formula Injection.
  *  - Verificación de firma binaria (magic bytes) en archivos adjuntos Base64 y bloqueo de dobles extensiones.
  *  - Rate limiting del lado servidor mediante CacheService + rechazo honeypot + generación segura de códigos de cargo en servidor.
  *
- * Despliegue:
- *  1. Abrir https://script.google.com con la cuenta administradora.
- *  2. Pegar este código en el proyecto PeruSano-Receptor y guardar (Ctrl + S).
- *  3. Opcional (recomendado): configurar Propiedades del Script (Configuración del proyecto -> Propiedades del script)
- *     para guardar EMAIL_MESA_PARTES, EMAIL_GERENCIA, EMAIL_ADMINISTRACION, AUDIT_SHEET_ID y DRIVE_FOLDER_ID fuera del código.
- *  4. Implementar -> Gestionar implementaciones -> Editar -> Nueva versión -> Implementar.
+ * Propiedades requeridas en Configuración del proyecto -> Propiedades de la secuencia de comandos:
+ *  - EMAIL_MESA_PARTES     (correo institucional Mesa de Partes)
+ *  - EMAIL_GERENCIA        (correo institucional Gerencia General)
+ *  - EMAIL_ADMINISTRACION  (correo institucional Administración)
+ *  - SUNAT_API_TEMPLATE    (URL HTTPS con marcador {numero}, ej. proveedor gratuito OpenRUC o API con token)
+ * Propiedades opcionales:
+ *  - SUNAT_API_TOKEN       (Bearer token si usas proveedor con autenticación)
+ *  - DNI_API_TEMPLATE      (URL HTTPS opcional con marcador {numero} para consultas DNI)
+ *  - DNI_API_TOKEN         (Bearer token opcional para DNI)
+ *  - EMAIL_RESPALDO_BCC, AUDIT_SHEET_ID, DRIVE_FOLDER_ID, ALLOWED_DOMAIN
  */
 
-function getProp(key, fallback) {
+function getProp(key) {
   try {
     if (typeof PropertiesService !== 'undefined' && PropertiesService.getScriptProperties) {
       const val = PropertiesService.getScriptProperties().getProperty(key);
-      if (val) return val;
+      if (val) return String(val).trim();
     }
   } catch (_e) {}
-  return fallback;
+  return '';
 }
 
-const EMAIL_MESA_PARTES = getProp('EMAIL_MESA_PARTES', 'mesadepartes@perusanoapp.com');
-const EMAIL_GERENCIA = getProp('EMAIL_GERENCIA', 'gerencia@perusanoapp.com');
-const EMAIL_ADMINISTRACION = getProp('EMAIL_ADMINISTRACION', 'administracion@perusanoapp.com');
-const OFFICIAL_SENDERS = [EMAIL_MESA_PARTES, EMAIL_GERENCIA, EMAIL_ADMINISTRACION];
-const CC_CORPORATIVO = [EMAIL_GERENCIA, EMAIL_ADMINISTRACION].join(',');
-const EMAIL_RESPALDO_BCC = getProp('EMAIL_RESPALDO_BCC', '');
-const AUDIT_SHEET_ID = getProp('AUDIT_SHEET_ID', '');
-const DRIVE_FOLDER_ID = getProp('DRIVE_FOLDER_ID', '');
+const EMAIL_MESA_PARTES = getProp('EMAIL_MESA_PARTES');
+const EMAIL_GERENCIA = getProp('EMAIL_GERENCIA');
+const EMAIL_ADMINISTRACION = getProp('EMAIL_ADMINISTRACION');
+const ALLOWED_DOMAIN = getProp('ALLOWED_DOMAIN');
+const CC_CORPORATIVO = [EMAIL_GERENCIA, EMAIL_ADMINISTRACION].filter(Boolean).join(',');
+const EMAIL_RESPALDO_BCC = getProp('EMAIL_RESPALDO_BCC');
+const AUDIT_SHEET_ID = getProp('AUDIT_SHEET_ID');
+const DRIVE_FOLDER_ID = getProp('DRIVE_FOLDER_ID');
+const SUNAT_API_TEMPLATE = getProp('SUNAT_API_TEMPLATE');
+const SUNAT_API_TOKEN = getProp('SUNAT_API_TOKEN');
+const DNI_API_TEMPLATE = getProp('DNI_API_TEMPLATE');
+const DNI_API_TOKEN = getProp('DNI_API_TOKEN');
 
-const NOMBRE_REMITENTE = 'Perú Sano SRL • Mesa de Partes y Plataforma';
+const NOMBRE_REMITENTE = getProp('NOMBRE_REMITENTE') || 'Perú Sano SRL • Mesa de Partes y Plataforma';
 const MAX_PAYLOAD_CHARS = 52 * 1024 * 1024;
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const MAX_EMAIL_ATTACH_BYTES = 18 * 1024 * 1024;
 const RATE_LIMIT_WINDOW_SEC = 60;
 const RATE_LIMIT_MAX_REQ = 25;
+const DOC_CACHE_TTL_SEC = 21600; // 6 horas
 
 const AREA_ROUTING = {
   mesa_partes: { email: EMAIL_MESA_PARTES, label: 'Mesa de Partes Virtual' },
@@ -49,7 +61,7 @@ const AREA_ROUTING = {
   administracion: { email: EMAIL_ADMINISTRACION, label: 'Administración' }
 };
 
-const ALLOWED_CHANNELS = ['software', 'empresas', 'mesa_partes'];
+const ALLOWED_CHANNELS = ['software', 'empresas', 'mesa_partes', 'validar_documento'];
 
 const ALLOWED_EXT = {
   pdf: 'application/pdf',
@@ -151,6 +163,182 @@ function generateServerOrderCode(prefix) {
   const year = new Date().getFullYear();
   const rnd = Math.floor(1000 + Math.random() * 9000);
   return prefix + '-' + year + '-' + rnd;
+}
+
+// Validación matemática oficial SUNAT (dígito verificador Módulo 11)
+function isValidSunatRuc(ruc) {
+  const digits = String(ruc || '').trim();
+  if (!/^(10|15|16|17|20)\d{9}$/.test(digits)) return false;
+  const weights = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
+  let sum = 0;
+  for (let i = 0; i < 10; i++) {
+    sum += Number(digits.charAt(i)) * weights[i];
+  }
+  const rem = 11 - (sum % 11);
+  const expected = rem === 10 ? 0 : rem === 11 ? 1 : rem;
+  return expected === Number(digits.charAt(10));
+}
+
+function sanitizeUpstreamText(value, maxLen) {
+  return String(value === undefined || value === null ? '' : value)
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .replace(/[<>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen || 160);
+}
+
+// Consulta server-side segura (cero exposición de URL/token al navegador, anti-SSRF y caché 6h)
+function handleDocumentValidation(data) {
+  const tipoDoc = sanitizeField(data.tipoDoc || 'RUC', 10, false).toUpperCase();
+  const numero = sanitizeField(data.numero || '', 12, false).replace(/\s+/g, '');
+
+  if (tipoDoc === 'RUC') {
+    if (!isValidSunatRuc(numero)) {
+      return buildJsonResponse({
+        ok: false,
+        error: 'El número de RUC no supera la verificación oficial SUNAT (11 dígitos y dígito verificador).'
+      });
+    }
+
+    const cacheKey = 'doc_v1_RUC_' + numero;
+    let cache = null;
+    try {
+      if (typeof CacheService !== 'undefined' && CacheService.getScriptCache) {
+        cache = CacheService.getScriptCache();
+        const cached = cache.get(cacheKey);
+        if (cached) {
+          return buildJsonResponse(JSON.parse(cached));
+        }
+      }
+    } catch (_e) {}
+
+    if (!SUNAT_API_TEMPLATE || !/^https:\/\/.+\{numero\}/.test(SUNAT_API_TEMPLATE)) {
+      return buildJsonResponse({
+        ok: true,
+        verified: false,
+        mathValid: true,
+        tipoDoc: 'RUC',
+        numero: numero,
+        razonSocial: '',
+        estado: '',
+        condicion: '',
+        direccion: '',
+        note: 'RUC con dígito verificador válido. El servicio de padrón SUNAT requiere configuración en el servidor.'
+      });
+    }
+
+    const endpoint = SUNAT_API_TEMPLATE.replace('{numero}', encodeURIComponent(numero));
+    const fetchOpts = {
+      method: 'get',
+      muteHttpExceptions: true,
+      followRedirects: true,
+      headers: { Accept: 'application/json' }
+    };
+    if (SUNAT_API_TOKEN) {
+      fetchOpts.headers.Authorization = 'Bearer ' + SUNAT_API_TOKEN;
+    }
+
+    const resp = UrlFetchApp.fetch(endpoint, fetchOpts);
+    const code = resp.getResponseCode();
+    if (code === 404) {
+      return buildJsonResponse({
+        ok: false,
+        error: 'El RUC ingresado no figura registrado en el padrón oficial de SUNAT.'
+      });
+    }
+    if (code < 200 || code >= 300) {
+      return buildJsonResponse({
+        ok: false,
+        error: 'No se pudo consultar el padrón SUNAT en este momento. Intenta nuevamente en unos segundos.'
+      });
+    }
+
+    let parsed = {};
+    try {
+      parsed = JSON.parse(resp.getContentText() || '{}');
+    } catch (_e) {
+      throw new Error('Respuesta inválida del servicio de validación documental.');
+    }
+
+    const payloadObj = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+    const razonSocial = sanitizeUpstreamText(
+      payloadObj.razon_social ||
+        payloadObj.razonSocial ||
+        payloadObj.nombre_o_razon_social ||
+        payloadObj.nombre ||
+        '',
+      140
+    );
+    if (!razonSocial) {
+      return buildJsonResponse({
+        ok: false,
+        error: 'No se encontró la razón social asociada a este RUC en el padrón SUNAT.'
+      });
+    }
+
+    const resultPayload = {
+      ok: true,
+      verified: true,
+      mathValid: true,
+      tipoDoc: 'RUC',
+      numero: numero,
+      razonSocial: razonSocial,
+      estado: sanitizeUpstreamText(payloadObj.estado || '', 40),
+      condicion: sanitizeUpstreamText(payloadObj.condicion || '', 40),
+      direccion: sanitizeUpstreamText(payloadObj.direccion || payloadObj.direccion_completa || '', 180)
+    };
+
+    try {
+      if (cache) cache.put(cacheKey, JSON.stringify(resultPayload), DOC_CACHE_TTL_SEC);
+    } catch (_e) {}
+
+    return buildJsonResponse(resultPayload);
+  }
+
+  if (tipoDoc === 'DNI') {
+    if (!/^\d{8}$/.test(numero)) {
+      return buildJsonResponse({ ok: false, error: 'Ingresa un DNI válido de 8 dígitos.' });
+    }
+    if (DNI_API_TEMPLATE && /^https:\/\/.+\{numero\}/.test(DNI_API_TEMPLATE)) {
+      const cacheKey = 'doc_v1_DNI_' + numero;
+      let cache = null;
+      try {
+        if (typeof CacheService !== 'undefined' && CacheService.getScriptCache) {
+          cache = CacheService.getScriptCache();
+          const cached = cache.get(cacheKey);
+          if (cached) return buildJsonResponse(JSON.parse(cached));
+        }
+      } catch (_e) {}
+      const endpoint = DNI_API_TEMPLATE.replace('{numero}', encodeURIComponent(numero));
+      const fetchOpts = { method: 'get', muteHttpExceptions: true, headers: { Accept: 'application/json' } };
+      if (DNI_API_TOKEN) fetchOpts.headers.Authorization = 'Bearer ' + DNI_API_TOKEN;
+      const resp = UrlFetchApp.fetch(endpoint, fetchOpts);
+      if (resp.getResponseCode() >= 200 && resp.getResponseCode() < 300) {
+        const parsed = JSON.parse(resp.getContentText() || '{}');
+        const p = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+        const fullName = sanitizeUpstreamText(
+          p.nombre_completo ||
+            p.nombreCompleto ||
+            [p.nombres, p.apellidoPaterno || p.apellido_paterno, p.apellidoMaterno || p.apellido_materno]
+              .filter(Boolean)
+              .join(' '),
+          140
+        );
+        if (fullName) {
+          const out = { ok: true, verified: true, tipoDoc: 'DNI', numero: numero, razonSocial: fullName, estado: '', condicion: '', direccion: '' };
+          try { if (cache) cache.put(cacheKey, JSON.stringify(out), DOC_CACHE_TTL_SEC); } catch (_e) {}
+          return buildJsonResponse(out);
+        }
+      }
+    }
+    return buildJsonResponse({ ok: true, verified: false, mathValid: true, tipoDoc: 'DNI', numero: numero, razonSocial: '' });
+  }
+
+  if (!/^[A-Za-z0-9]{8,12}$/.test(numero)) {
+    return buildJsonResponse({ ok: false, error: 'Ingresa un Carné de Extranjería válido (8 a 12 caracteres).' });
+  }
+  return buildJsonResponse({ ok: true, verified: false, mathValid: true, tipoDoc: 'CE', numero: numero, razonSocial: '' });
 }
 
 function buildJsonResponse(payload) {
@@ -408,8 +596,11 @@ function resolveOfficialFromAlias(preferredFrom) {
       const c = String(candidates[j] || '').toLowerCase();
       if (c && lowerMap[c]) return lowerMap[c];
     }
-    for (let k = 0; k < aliases.length; k++) {
-      if (/@perusanoapp\.com$/i.test(String(aliases[k]))) return aliases[k];
+    const domainSuffix = ALLOWED_DOMAIN || (EMAIL_MESA_PARTES.indexOf('@') !== -1 ? EMAIL_MESA_PARTES.split('@')[1] : '');
+    if (domainSuffix) {
+      for (let k = 0; k < aliases.length; k++) {
+        if (String(aliases[k]).toLowerCase().endsWith('@' + domainSuffix.toLowerCase())) return aliases[k];
+      }
     }
   } catch (err) {
     if (typeof Logger !== 'undefined') Logger.log('Error al consultar alias de Gmail: ' + err);
@@ -419,17 +610,30 @@ function resolveOfficialFromAlias(preferredFrom) {
 
 /**
  * Ejecuta esta función UNA SOLA VEZ con el botón "Ejecutar" en Apps Script
- * para autorizar el permiso de GmailApp y verificar que detecta los alias @perusanoapp.com.
+ * para autorizar permisos (GmailApp + UrlFetchApp) y validar Propiedades del Script + consulta SUNAT.
  */
 function autorizarYProbarAlias() {
+  const missing = [];
+  if (!EMAIL_MESA_PARTES) missing.push('EMAIL_MESA_PARTES');
+  if (!EMAIL_GERENCIA) missing.push('EMAIL_GERENCIA');
+  if (!EMAIL_ADMINISTRACION) missing.push('EMAIL_ADMINISTRACION');
+  if (!SUNAT_API_TEMPLATE) missing.push('SUNAT_API_TEMPLATE');
+  if (missing.length) {
+    throw new Error('Faltan Propiedades del Script obligatorias: ' + missing.join(', '));
+  }
   const aliases = GmailApp.getAliases();
   Logger.log('Alias detectados en Gmail: ' + JSON.stringify(aliases));
   const selected = resolveOfficialFromAlias(EMAIL_MESA_PARTES);
   Logger.log('Remitente oficial seleccionado: ' + (selected || 'NINGUNO'));
   if (!selected) {
-    throw new Error('No se detectó ningún alias @perusanoapp.com en GmailApp.getAliases().');
+    throw new Error('No se detectó ningún alias institucional en GmailApp.getAliases().');
   }
-  return selected;
+  const testResp = JSON.parse(handleDocumentValidation({ tipoDoc: 'RUC', numero: '20608476408' }).getContent());
+  Logger.log('Prueba SUNAT RUC 20608476408: ' + JSON.stringify(testResp));
+  if (!testResp.ok || !testResp.razonSocial) {
+    throw new Error('La consulta SUNAT de prueba no devolvió razón social: ' + JSON.stringify(testResp));
+  }
+  return { remitente: selected, sunatOk: true, razonSocial: testResp.razonSocial };
 }
 
 function sendOfficialEmail(mailOptions, preferredFrom) {
@@ -475,6 +679,14 @@ function doPost(e) {
     const channel = sanitizeField(data.channel || '', 30, false).toLowerCase();
     if (ALLOWED_CHANNELS.indexOf(channel) === -1) {
       throw new Error('Canal de recepción no autorizado.');
+    }
+
+    if (channel === 'validar_documento') {
+      return handleDocumentValidation(data);
+    }
+
+    if (!EMAIL_MESA_PARTES) {
+      throw new Error('El servicio receptor requiere configurar EMAIL_MESA_PARTES en Propiedades del Script.');
     }
 
     const timestampLima = getLimaTimestamp();

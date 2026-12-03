@@ -454,24 +454,127 @@
     if (dom.mensaje) dom.mensaje.addEventListener('input', updateCounters);
     if (dom.tipoDocId) dom.tipoDocId.addEventListener('change', syncDocInputRules);
 
-    if (dom.btnValidar && dom.documentoId && dom.docStatus) {
-      dom.btnValidar.addEventListener('click', () => {
-        const tipo = dom.tipoDocId ? dom.tipoDocId.value : 'RUC';
-        const val = sec.sanitizeText(dom.documentoId.value, 12);
-        let valid = false;
-        if (tipo === 'RUC') valid = /^(10|15|17|20)\d{9}$/.test(val);
-        else if (tipo === 'DNI') valid = /^\d{8}$/.test(val);
-        else valid = /^[A-Za-z0-9]{8,12}$/.test(val);
+    if (dom.documentoId && dom.docStatus) {
+      dom.documentoId.addEventListener('input', () => {
+        dom.docStatus.hidden = true;
+        delete dom.documentoId.dataset.validatedRuc;
+      });
+    }
 
+    if (dom.btnValidar && dom.documentoId && dom.docStatus) {
+      const validateLabelEl = dom.btnValidar.querySelector('[data-i18n="mpv.btn.validate"]');
+      let isValidating = false;
+
+      const setDocStatus = (msg, isError) => {
         dom.docStatus.hidden = false;
-        dom.docStatus.textContent = isEn()
-          ? valid
-            ? `✓ ${tipo} ${val} has a valid format.`
-            : `Please check the format of the ${tipo} entered.`
-          : valid
-            ? `✓ ${tipo} ${val} tiene formato válido.`
-            : `Verifica el formato de ${tipo} ingresado.`;
-        if (!valid) dom.documentoId.focus();
+        dom.docStatus.className = isError
+          ? 'text-[11px] font-bold text-naranja-700 leading-snug'
+          : 'text-[11px] font-bold text-verde-700 leading-snug';
+        dom.docStatus.textContent = msg;
+      };
+
+      dom.btnValidar.addEventListener('click', async () => {
+        if (isValidating) return;
+        const en = isEn();
+        const tipo = dom.tipoDocId ? dom.tipoDocId.value : 'RUC';
+        const val = sec.sanitizeText(dom.documentoId.value, 12).replace(/\s+/g, '');
+        dom.documentoId.value = val;
+
+        if (tipo === 'RUC') {
+          if (!sec.isValidSunatRuc(val)) {
+            setDocStatus(
+              en
+                ? 'Invalid Tax ID (RUC): check the 11 digits and official SUNAT check digit.'
+                : 'RUC inválido: verifica los 11 dígitos y el dígito verificador SUNAT.',
+              true
+            );
+            dom.documentoId.focus();
+            return;
+          }
+        } else if (tipo === 'DNI') {
+          if (!/^\d{8}$/.test(val)) {
+            setDocStatus(en ? 'Enter a valid 8-digit National ID (DNI).' : 'Ingresa un DNI válido de 8 dígitos.', true);
+            dom.documentoId.focus();
+            return;
+          }
+        } else if (!/^[A-Za-z0-9]{8,12}$/.test(val)) {
+          setDocStatus(
+            en
+              ? 'Enter a valid Foreign ID (8 to 12 alphanumeric characters).'
+              : 'Ingresa un Carné de Extranjería válido (8 a 12 caracteres).',
+            true
+          );
+          dom.documentoId.focus();
+          return;
+        }
+
+        if (tipo === 'CE') {
+          setDocStatus(
+            en ? `✓ Foreign ID ${val} has a valid format.` : `✓ Carné de Extranjería ${val} tiene formato válido.`,
+            false
+          );
+          return;
+        }
+
+        isValidating = true;
+        dom.btnValidar.disabled = true;
+        const prevLabel = validateLabelEl ? validateLabelEl.textContent : dom.btnValidar.textContent;
+        if (validateLabelEl) validateLabelEl.textContent = en ? 'Checking...' : 'Validando...';
+
+        try {
+          const res = await sec.lookupDocument(tipo, val);
+          if (res.verified && res.razonSocial) {
+            const officialName = sec.sanitizeText(res.razonSocial, 140);
+            const prevName = dom.remitente ? sec.sanitizeText(dom.remitente.value, 140) : '';
+            const replacedOther =
+              prevName && prevName.toLowerCase() !== officialName.toLowerCase();
+
+            if (dom.remitente) {
+              dom.remitente.value = officialName;
+            }
+            if (dom.direccion && !sec.sanitizeText(dom.direccion.value, 180) && res.direccion) {
+              dom.direccion.value = sec.sanitizeText(res.direccion, 180);
+            }
+            dom.documentoId.dataset.validatedRuc = val;
+
+            const statusParts = [res.estado, res.condicion].filter(Boolean).join(' · ');
+            const isActive = !res.estado || /^activo$/i.test(res.estado);
+            const suffix = statusParts ? ` (${statusParts})` : '';
+            const syncNote = replacedOther
+              ? en
+                ? ' — Company name updated to match SUNAT.'
+                : ' — Razón social actualizada según SUNAT.'
+              : '';
+
+            setDocStatus(
+              en
+                ? `✓ ${tipo} ${val} verified: ${officialName}${suffix}${syncNote}`
+                : `✓ ${tipo} ${val} verificado en SUNAT: ${officialName}${suffix}${syncNote}`,
+              !isActive
+            );
+          } else {
+            setDocStatus(
+              en
+                ? `✓ ${tipo} ${val} has a valid official format.`
+                : res.note || `✓ ${tipo} ${val} tiene formato y dígito verificador válidos.`,
+              false
+            );
+          }
+        } catch (err) {
+          const msg =
+            err && err.name === 'AbortError'
+              ? en
+                ? 'SUNAT verification timed out. Please try again.'
+                : 'La consulta a SUNAT tardó demasiado. Intenta nuevamente.'
+              : (err && err.message) ||
+                (en ? 'Could not verify this document right now.' : 'No se pudo validar el documento en este momento.');
+          setDocStatus(msg, true);
+          dom.documentoId.focus();
+        } finally {
+          isValidating = false;
+          dom.btnValidar.disabled = false;
+          if (validateLabelEl) validateLabelEl.textContent = prevLabel;
+        }
       });
     }
 
@@ -564,7 +667,17 @@
       }
 
       const tipoDocId = dom.tipoDocId ? dom.tipoDocId.value : 'RUC';
-      const cleanDocNum = sec.sanitizeText(raw.documentoId, 12);
+      const cleanDocNum = sec.sanitizeText(raw.documentoId, 12).replace(/\s+/g, '');
+      if (tipoDocId === 'RUC' && !sec.isValidSunatRuc(cleanDocNum)) {
+        showInlineError(
+          dom.errorBox,
+          isEn()
+            ? 'The Tax ID (RUC) entered does not pass official SUNAT check-digit validation.'
+            : 'El RUC ingresado no supera la verificación oficial SUNAT (11 dígitos válidos).'
+        );
+        dom.documentoId.focus();
+        return;
+      }
       const documentoId = `${tipoDocId} ${cleanDocNum}`;
       const tipoPersona = tipoDocId === 'RUC' ? 'Persona Jurídica / Empresa' : 'Persona Natural';
       const remitente = sec.sanitizeText(raw.remitente, 140);

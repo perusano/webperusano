@@ -150,7 +150,23 @@
     }
   }
 
-  async function submitProtected(payload, timeoutMs = 15000) {
+  // Validación matemática oficial SUNAT (dígito verificador Módulo 11)
+  function isValidSunatRuc(ruc) {
+    const digits = String(ruc || '').trim();
+    if (!/^(10|15|16|17|20)\d{9}$/.test(digits)) return false;
+    const weights = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
+    let sum = 0;
+    for (let i = 0; i < 10; i++) {
+      sum += Number(digits.charAt(i)) * weights[i];
+    }
+    const rem = 11 - (sum % 11);
+    const expected = rem === 10 ? 0 : rem === 11 ? 1 : rem;
+    return expected === Number(digits.charAt(10));
+  }
+
+  let lastLookupAt = 0;
+
+  async function postToBackend(payload, timeoutMs = 15000) {
     const endpoint = resolveTransport();
     if (!endpoint) {
       throw new Error('Canal de envío temporalmente no disponible.');
@@ -173,14 +189,39 @@
       const result = await response.json().catch(() => ({}));
       if (!response.ok || result.ok !== true) {
         throw new Error(
-          result.error || 'No se pudo confirmar la recepción segura de tu solicitud. Intenta nuevamente.'
+          result.error || 'No se pudo completar la operación segura. Intenta nuevamente.'
         );
       }
-      markSubmitted();
       return result;
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  async function submitProtected(payload, timeoutMs = 15000) {
+    const result = await postToBackend(payload, timeoutMs);
+    markSubmitted();
+    return result;
+  }
+
+  async function lookupDocument(tipoDoc, numero, timeoutMs = 12000) {
+    const now = Date.now();
+    if (now - lastLookupAt < 1500) {
+      throw new Error('Espera un segundo antes de realizar otra consulta.');
+    }
+    const cleanType = sanitizeText(tipoDoc, 10).toUpperCase();
+    const cleanNum = sanitizeText(numero, 12).replace(/\s+/g, '');
+    if (cleanType === 'RUC' && !isValidSunatRuc(cleanNum)) {
+      throw new Error('El RUC ingresado no tiene un dígito verificador SUNAT válido.');
+    }
+    if (cleanType === 'DNI' && !/^\d{8}$/.test(cleanNum)) {
+      throw new Error('Ingresa un DNI válido de 8 dígitos.');
+    }
+    if (cleanType === 'CE' && !/^[A-Za-z0-9]{8,12}$/.test(cleanNum)) {
+      throw new Error('Ingresa un Carné de Extranjería válido (8 a 12 caracteres).');
+    }
+    lastLookupAt = now;
+    return postToBackend({ channel: 'validar_documento', tipoDoc: cleanType, numero: cleanNum }, timeoutMs);
   }
 
   // Sanitización en tiempo real al escribir o pegar (elimina etiquetas HTML/script y caracteres de control)
@@ -322,11 +363,13 @@
     hasMaliciousPayload,
     validateEmail,
     validateOptionalPhone,
+    isValidSunatRuc,
     assertSafeFields,
     checkAntiAbuse,
     verifyFileMagicBytes,
     readFormFields,
     hardenAllForms,
+    lookupDocument,
     submitProtected
   });
 
