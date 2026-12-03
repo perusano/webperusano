@@ -16,7 +16,8 @@
   />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="author" content="Perú Sano SRL" />
-  <meta name="theme-color" content="#006200" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
   <link rel="icon" type="image/png" href="../assets/favicon.png?v=2" />
   <link rel="canonical" href="https://www.perusanoapp.com/empresas/" />
   <link rel="alternate" hreflang="es" href="https://www.perusanoapp.com/empresas/" />
@@ -119,8 +120,8 @@
 </head>
 <body data-i18n-title="emp.title" class="bg-white text-slate-900 antialiased selection:bg-verde-600 selection:text-white">
 
-  <!-- Barra superior transparente integrada sobre el Hero Inmersivo (solo texto: SOFTWARE | EMPRESAS | ES / EN) -->
-  <header class="absolute top-0 inset-x-0 z-30">
+  <!-- Barra superior fija de color sólido (evita desborde visual del video y mantiene contraste constante) -->
+  <header class="sticky top-0 z-30 bg-verde-900 border-b border-white/15">
     <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-3 sm:py-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-2.5 sm:gap-4">
       <a href="../software/index.html" class="order-1 flex items-center gap-2.5 group shrink-0" aria-label="Inicio Perú Sano SRL">
         <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden ring-2 ring-verde-400 bg-verde-600 shrink-0">
@@ -150,7 +151,7 @@
     <!-- =======================================================================
          01. HERO INMERSIVO — Video 100% Servicios + composición asimétrica inferior con credenciales
          ======================================================================= -->
-    <section class="relative min-h-[82vh] sm:min-h-[88vh] flex flex-col justify-end overflow-hidden bg-verde-900 text-white">
+    <section class="relative min-h-[78vh] sm:min-h-[84vh] flex flex-col justify-end overflow-hidden bg-verde-900 text-white">
       <video
         autoplay
         muted
@@ -166,7 +167,7 @@
 
       <div class="hero-scrim-immersive absolute inset-0" aria-hidden="true"></div>
 
-      <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 pt-36 sm:pt-44 pb-10 sm:pb-14">
+      <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 pt-10 sm:pt-24 pb-10 sm:pb-14">
         <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-end">
           <!-- Izquierda inferior: titular, subtítulo y CTA pill -->
           <div class="lg:col-span-6 space-y-4">

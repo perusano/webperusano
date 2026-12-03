@@ -106,14 +106,14 @@ details.faq-item[open] .faq-chevron {
     radial-gradient(
       ellipse 72% 82% at 16% 74%,
       rgba(0, 26, 4, 0.92) 0%,
-      rgba(0, 34, 6, 0.72) 52%,
+      rgba(0, 34, 6, 0.76) 52%,
       rgba(0, 26, 4, 0) 86%
     ),
     linear-gradient(
       180deg,
-      rgba(0, 24, 4, 0.82) 0%,
-      rgba(0, 28, 5, 0.18) 28%,
-      rgba(0, 32, 6, 0.48) 60%,
+      rgba(0, 24, 4, 0.72) 0%,
+      rgba(0, 28, 5, 0.45) 32%,
+      rgba(0, 32, 6, 0.62) 64%,
       rgba(0, 30, 5, 0.95) 100%
     );
 }
