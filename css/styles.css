@@ -158,16 +158,12 @@ details.faq-item[open] .faq-chevron {
   }
 }
 
-/* Velo cinematográfico para Split Hero dual en portada raíz (/) */
-.hero-split-scrim {
+/* Fondo editorial arquitectónico de alto impacto para portada raíz (/) sin videos */
+.hero-brand-editorial {
   background:
-    linear-gradient(
-      180deg,
-      rgba(0, 26, 4, 0.42) 0%,
-      rgba(0, 26, 4, 0.22) 32%,
-      rgba(0, 30, 5, 0.72) 64%,
-      rgba(0, 24, 4, 0.96) 100%
-    );
+    radial-gradient(ellipse 65% 75% at 85% 20%, rgba(181, 255, 0, 0.14) 0%, rgba(0, 98, 0, 0.22) 38%, rgba(0, 38, 0, 0) 72%),
+    radial-gradient(ellipse 55% 65% at 15% 88%, rgba(0, 98, 0, 0.45) 0%, rgba(0, 38, 0, 0) 70%),
+    linear-gradient(135deg, #001f00 0%, #002b00 48%, #003b00 100%);
 }
 
 /* Foco visible accesible */
