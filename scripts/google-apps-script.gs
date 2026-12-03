@@ -395,7 +395,10 @@ function resolveOfficialFromAlias(preferredFrom) {
   try {
     if (typeof GmailApp === 'undefined' || !GmailApp.getAliases) return '';
     const aliases = GmailApp.getAliases() || [];
-    if (!aliases.length) return '';
+    if (!aliases.length) {
+      if (typeof Logger !== 'undefined') Logger.log('GmailApp.getAliases() devolvió vacío.');
+      return '';
+    }
     const lowerMap = {};
     for (let i = 0; i < aliases.length; i++) {
       lowerMap[String(aliases[i]).toLowerCase()] = aliases[i];
@@ -408,8 +411,25 @@ function resolveOfficialFromAlias(preferredFrom) {
     for (let k = 0; k < aliases.length; k++) {
       if (/@perusanoapp\.com$/i.test(String(aliases[k]))) return aliases[k];
     }
-  } catch (_e) {}
+  } catch (err) {
+    if (typeof Logger !== 'undefined') Logger.log('Error al consultar alias de Gmail: ' + err);
+  }
   return '';
+}
+
+/**
+ * Ejecuta esta función UNA SOLA VEZ con el botón "Ejecutar" en Apps Script
+ * para autorizar el permiso de GmailApp y verificar que detecta los alias @perusanoapp.com.
+ */
+function autorizarYProbarAlias() {
+  const aliases = GmailApp.getAliases();
+  Logger.log('Alias detectados en Gmail: ' + JSON.stringify(aliases));
+  const selected = resolveOfficialFromAlias(EMAIL_MESA_PARTES);
+  Logger.log('Remitente oficial seleccionado: ' + (selected || 'NINGUNO'));
+  if (!selected) {
+    throw new Error('No se detectó ningún alias @perusanoapp.com en GmailApp.getAliases().');
+  }
+  return selected;
 }
 
 function sendOfficialEmail(mailOptions, preferredFrom) {
