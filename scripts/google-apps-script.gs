@@ -30,6 +30,7 @@ function getProp(key, fallback) {
 const EMAIL_MESA_PARTES = getProp('EMAIL_MESA_PARTES', 'mesadepartes@perusanoapp.com');
 const EMAIL_GERENCIA = getProp('EMAIL_GERENCIA', 'gerencia@perusanoapp.com');
 const EMAIL_ADMINISTRACION = getProp('EMAIL_ADMINISTRACION', 'administracion@perusanoapp.com');
+const OFFICIAL_SENDERS = [EMAIL_MESA_PARTES, EMAIL_GERENCIA, EMAIL_ADMINISTRACION];
 const CC_CORPORATIVO = [EMAIL_GERENCIA, EMAIL_ADMINISTRACION].join(',');
 const EMAIL_RESPALDO_BCC = getProp('EMAIL_RESPALDO_BCC', '');
 const AUDIT_SHEET_ID = getProp('AUDIT_SHEET_ID', '');
@@ -390,6 +391,50 @@ function buildEmailTemplate(config) {
   );
 }
 
+function resolveOfficialFromAlias(preferredFrom) {
+  try {
+    if (typeof GmailApp === 'undefined' || !GmailApp.getAliases) return '';
+    const aliases = GmailApp.getAliases() || [];
+    if (!aliases.length) return '';
+    const lowerMap = {};
+    for (let i = 0; i < aliases.length; i++) {
+      lowerMap[String(aliases[i]).toLowerCase()] = aliases[i];
+    }
+    const candidates = [preferredFrom, EMAIL_MESA_PARTES, EMAIL_GERENCIA, EMAIL_ADMINISTRACION];
+    for (let j = 0; j < candidates.length; j++) {
+      const c = String(candidates[j] || '').toLowerCase();
+      if (c && lowerMap[c]) return lowerMap[c];
+    }
+    for (let k = 0; k < aliases.length; k++) {
+      if (/@perusanoapp\.com$/i.test(String(aliases[k]))) return aliases[k];
+    }
+  } catch (_e) {}
+  return '';
+}
+
+function sendOfficialEmail(mailOptions, preferredFrom) {
+  const officialAlias = resolveOfficialFromAlias(preferredFrom);
+  if (officialAlias && typeof GmailApp !== 'undefined' && GmailApp.sendEmail) {
+    const gmailOpts = {
+      from: officialAlias,
+      name: mailOptions.name || NOMBRE_REMITENTE,
+      htmlBody: mailOptions.htmlBody
+    };
+    if (mailOptions.cc) gmailOpts.cc = mailOptions.cc;
+    if (mailOptions.bcc) gmailOpts.bcc = mailOptions.bcc;
+    if (mailOptions.replyTo) gmailOpts.replyTo = mailOptions.replyTo;
+    if (mailOptions.attachments) gmailOpts.attachments = mailOptions.attachments;
+    GmailApp.sendEmail(
+      mailOptions.to,
+      mailOptions.subject,
+      'Notificación oficial de Perú Sano SRL. Visualiza este mensaje en formato HTML.',
+      gmailOpts
+    );
+    return;
+  }
+  MailApp.sendEmail(mailOptions);
+}
+
 function doPost(e) {
   try {
     checkServerRateLimit();
@@ -592,7 +637,7 @@ function doPost(e) {
     if (attachInfo.blobs.length > 0) mailOptions.attachments = attachInfo.blobs;
 
     try {
-      MailApp.sendEmail(mailOptions);
+      sendOfficialEmail(mailOptions, targetTo);
     } catch (sendErr) {
       if (attachInfo.blobs.length > 0 && /too large|limit|size|exceed/i.test(String(sendErr))) {
         const folder = getOrCreateDriveFolder();
@@ -615,7 +660,7 @@ function doPost(e) {
         });
         delete mailOptions.attachments;
         mailOptions.htmlBody = buildEmailTemplate(emailConfig);
-        MailApp.sendEmail(mailOptions);
+        sendOfficialEmail(mailOptions, targetTo);
         deliveryNote = 'Expediente registrado en ' + areaLabel + '. Copia de cargo enviada a ' + email + '.';
       } else {
         throw sendErr;
@@ -623,12 +668,16 @@ function doPost(e) {
     }
 
     if (sendUserReceipt && email) {
-      MailApp.sendEmail({
-        to: email,
-        subject: 'Cargo de Recepción ' + orderCode + ' — Perú Sano SRL',
-        htmlBody: htmlBody,
-        name: NOMBRE_REMITENTE
-      });
+      sendOfficialEmail(
+        {
+          to: email,
+          subject: 'Cargo de Recepción ' + orderCode + ' — Perú Sano SRL',
+          htmlBody: htmlBody,
+          name: NOMBRE_REMITENTE,
+          replyTo: targetTo
+        },
+        targetTo
+      );
     }
 
     appendAuditRow({
