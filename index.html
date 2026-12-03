@@ -138,105 +138,151 @@
     </div>
   </header>
 
-  <!-- HERO CON BUSCADOR INTELIGENTE — 100 % responsivo, sin videos, acción principal centrada -->
+  <!-- HERO ARQUITECTÓNICO CON DOBLE TARJETA BUSCADOR SIN ESQUINAS REDONDEADAS -->
   <main class="flex-1 hero-brand-editorial text-white flex items-center">
-    <section class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20 flex flex-col items-center text-center space-y-8 sm:space-y-10">
+    <section class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20 flex flex-col items-center space-y-8 sm:space-y-10">
 
-      <!-- Cabecera editorial centrada -->
-      <div class="space-y-4 max-w-3xl">
+      <!-- Titular principal centrado -->
+      <div class="text-center space-y-4 max-w-4xl">
         <p data-i18n="home.eyebrow" class="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.22em] text-lima-400">
           Perú Sano SRL · RUC 20608476408 · Resolución SENASA N° 006260001
         </p>
 
-        <h1 class="text-3xl sm:text-5xl lg:text-[56px] font-extrabold text-white leading-[1.06] tracking-tight">
-          <span data-i18n="home.h1.a">Control de plagas digital y </span><span data-i18n="home.h1.b" class="italic text-lima-400">saneamiento oficial.</span>
+        <h1 class="text-3xl sm:text-5xl lg:text-[54px] font-extrabold text-white leading-[1.08] tracking-tight">
+          <span data-i18n="home.h1.a">Software de control de plagas y </span><span data-i18n="home.h1.b" class="italic text-lima-400">Saneamiento ambiental</span>
         </h1>
-
-        <p data-i18n="home.sub" class="text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl mx-auto">
-          Selecciona lo que necesitas en el buscador y accede en un clic a nuestro software offline PerusanoApp, servicios con Certificado SENASA o Mesa de Partes Virtual.
-        </p>
       </div>
 
-      <!-- BUSCADOR TIPO PÍLDORA (adaptativo: fila horizontal en escritorio, vertical limpio en móvil) -->
-      <form
-        id="hero-finder-form"
-        autocomplete="off"
-        class="w-full bg-white text-slate-900 rounded-2xl lg:rounded-full p-3 sm:p-3.5 lg:p-2.5 border border-white/25"
-      >
-        <div class="grid grid-cols-1 lg:grid-cols-12 items-center divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
-          <!-- Campo 1: División -->
-          <div class="lg:col-span-4 px-3 sm:px-5 py-2.5 lg:py-2 text-left">
-            <label for="hero-finder-division" data-i18n="home.f.lbl1" class="block text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-500">
-              ¿Qué necesitas?
-            </label>
-            <select
-              id="hero-finder-division"
-              class="mt-1 w-full bg-transparent text-sm font-extrabold text-slate-900 focus:outline-none cursor-pointer truncate pr-2"
-            >
-              <option value="software" data-i18n="home.f.opt.sw">Software Control de Plagas</option>
-              <option value="empresas" data-i18n="home.f.opt.emp">Certificado SENASA / Empresas</option>
-              <option value="mpv" data-i18n="home.f.opt.mpv">Mesa de Partes Virtual</option>
-            </select>
+      <!-- Separador centrado: ¿Qué necesitas? -->
+      <div class="w-full flex items-center justify-center gap-4">
+        <span aria-hidden="true" class="h-px flex-1 max-w-[110px] bg-gradient-to-r from-transparent to-lima-400/70"></span>
+        <p data-i18n="home.f.lbl1" class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.24em] text-white">
+          ¿Qué necesitas?
+        </p>
+        <span aria-hidden="true" class="h-px flex-1 max-w-[110px] bg-gradient-to-l from-transparent to-lima-400/70"></span>
+      </div>
+
+      <!-- DOS TARJETAS BUSCADOR SIN ESQUINAS REDONDEADAS (rounded-none) -->
+      <div class="w-full grid md:grid-cols-2 gap-5 lg:gap-6 items-stretch">
+
+        <!-- TARJETA 1: Software de control de plagas -->
+        <article class="bg-white text-slate-900 rounded-none border-t-4 border-amarillo-400 flex flex-col justify-between p-6 sm:p-7 space-y-6">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span data-i18n="home.sw.k" class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-verde-700">
+                01 · PerusanoApp SaaS
+              </span>
+              <span data-i18n="home.sw.badge" class="bg-amarillo-400 text-slate-900 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider rounded-none">
+                Desde $50 USD / mes
+              </span>
+            </div>
+
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
+              <a href="./software/index.html" data-web-path="/software/" class="hover:text-verde-700 transition-colors">
+                <span data-i18n="home.sw.title">Software de control de plagas</span>
+              </a>
+            </h2>
+
+            <p data-i18n="home.sw.p" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Web + App Android sin internet con marca blanca, firma PIN y planos MIP con QR. Listo para Perú, Brasil, Colombia, EE. UU., Chile y Argentina.
+            </p>
           </div>
 
-          <!-- Campo 2: Servicio / Modalidad (dinámico según Campo 1) -->
-          <div class="lg:col-span-4 px-3 sm:px-5 py-2.5 lg:py-2 text-left">
-            <label for="hero-finder-service" data-i18n="home.f.lbl2" class="block text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-500">
-              Servicio o plan
-            </label>
-            <select
-              id="hero-finder-service"
-              class="mt-1 w-full bg-transparent text-sm font-extrabold text-slate-900 focus:outline-none cursor-pointer truncate pr-2"
-            >
-              <option value="0">Plan Todo Incluido (Desde $50 USD)</option>
-            </select>
+          <!-- Mini buscador rectangular integrado -->
+          <form id="finder-software-form" autocomplete="off" class="border border-slate-300 bg-blanco-100 rounded-none">
+            <div class="grid sm:grid-cols-12 divide-y sm:divide-y-0 sm:divide-x divide-slate-300">
+              <div class="sm:col-span-6 px-3.5 py-2.5">
+                <label for="sw-service" data-i18n="home.sw.f1" class="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-500">
+                  Plan o módulo
+                </label>
+                <select id="sw-service" class="mt-0.5 w-full bg-transparent text-xs sm:text-[13px] font-extrabold text-slate-900 focus:outline-none cursor-pointer truncate">
+                  <option value="0">Todo Incluido ($50 USD)</option>
+                </select>
+              </div>
+              <div class="sm:col-span-3 px-3.5 py-2.5">
+                <label for="sw-country" data-i18n="home.sw.f2" class="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-500">
+                  País
+                </label>
+                <select id="sw-country" class="mt-0.5 w-full bg-transparent text-xs sm:text-[13px] font-extrabold text-slate-900 focus:outline-none cursor-pointer">
+                  <option value="0">Perú</option>
+                </select>
+              </div>
+              <div class="sm:col-span-3 flex">
+                <button
+                  type="submit"
+                  class="w-full inline-flex items-center justify-center gap-1.5 bg-verde-600 hover:bg-verde-700 text-white font-extrabold uppercase tracking-[0.14em] text-xs px-4 py-3.5 sm:py-0 rounded-none transition-colors cursor-pointer"
+                >
+                  <span data-i18n="home.f.cta">Ir</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </article>
+
+        <!-- TARJETA 2: Saneamiento Ambiental -->
+        <article class="bg-white text-slate-900 rounded-none border-t-4 border-lima-400 flex flex-col justify-between p-6 sm:p-7 space-y-6">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span data-i18n="home.emp.k" class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-naranja-600">
+                02 · Certificado SENASA
+              </span>
+              <div class="flex items-center gap-2">
+                <img src="./assets/senasa.png" alt="Logo oficial SENASA Perú" class="h-6 w-auto object-contain" />
+                <img src="./assets/selloperusano.png" alt="Sello oficial V° B° Gerencia Perú Sano SRL" class="w-7 h-7 object-contain" />
+              </div>
+            </div>
+
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
+              <a href="./empresas/index.html" data-web-path="/empresas/" class="hover:text-verde-700 transition-colors">
+                <span data-i18n="home.emp.title">Saneamiento Ambiental</span>
+              </a>
+            </h2>
+
+            <p data-i18n="home.emp.p" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Desinsectación, desratización, limpieza de reservorios de agua y desinfección vehicular 24/7 con Resolución SENASA N° 006260001 y constancia QR.
+            </p>
           </div>
 
-          <!-- Campo 3: País / Cobertura -->
-          <div class="lg:col-span-2 px-3 sm:px-4 py-2.5 lg:py-2 text-left">
-            <label for="hero-finder-scope" data-i18n="home.f.lbl3" class="block text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-500">
-              Cobertura
-            </label>
-            <select
-              id="hero-finder-scope"
-              class="mt-1 w-full bg-transparent text-sm font-extrabold text-slate-900 focus:outline-none cursor-pointer truncate pr-1"
-            >
-              <option value="0">Perú</option>
-            </select>
-          </div>
+          <!-- Mini buscador rectangular integrado -->
+          <form id="finder-empresas-form" autocomplete="off" class="border border-slate-300 bg-blanco-100 rounded-none">
+            <div class="grid sm:grid-cols-12 divide-y sm:divide-y-0 sm:divide-x divide-slate-300">
+              <div class="sm:col-span-6 px-3.5 py-2.5">
+                <label for="emp-service" data-i18n="home.emp.f1" class="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-500">
+                  Servicio sanitario
+                </label>
+                <select id="emp-service" class="mt-0.5 w-full bg-transparent text-xs sm:text-[13px] font-extrabold text-slate-900 focus:outline-none cursor-pointer truncate">
+                  <option value="0">Desinfección Vehicular</option>
+                </select>
+              </div>
+              <div class="sm:col-span-3 px-3.5 py-2.5">
+                <label for="emp-scope" data-i18n="home.emp.f2" class="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-500">
+                  Cobertura
+                </label>
+                <select id="emp-scope" class="mt-0.5 w-full bg-transparent text-xs sm:text-[13px] font-extrabold text-slate-900 focus:outline-none cursor-pointer">
+                  <option value="0">24/7</option>
+                </select>
+              </div>
+              <div class="sm:col-span-3 flex">
+                <button
+                  type="submit"
+                  class="w-full inline-flex items-center justify-center gap-1.5 bg-verde-600 hover:bg-verde-700 text-white font-extrabold uppercase tracking-[0.14em] text-xs px-4 py-3.5 sm:py-0 rounded-none transition-colors cursor-pointer"
+                >
+                  <span data-i18n="home.f.cta">Ir</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </article>
 
-          <!-- Acción principal del buscador -->
-          <div class="lg:col-span-2 pt-3 lg:pt-0 lg:pl-2">
-            <button
-              type="submit"
-              class="w-full inline-flex items-center justify-center gap-2 bg-verde-600 hover:bg-verde-700 text-white font-extrabold text-xs sm:text-sm px-5 py-3.5 lg:py-4 rounded-xl lg:rounded-full transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <span data-i18n="home.f.cta">Ir ahora</span>
-              <span aria-hidden="true">→</span>
-            </button>
-          </div>
-        </div>
-      </form>
+      </div>
 
-      <!-- Respaldo institucional + acceso directo a Mesa de Partes -->
-      <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-8">
-        <div class="flex items-center gap-3">
-          <div class="bg-white rounded-md px-3 py-1.5 inline-flex items-center ring-2 ring-lima-400/80">
-            <img src="./assets/senasa.png" alt="Logo oficial SENASA Perú" class="h-7 w-auto object-contain" />
-          </div>
-          <img
-            src="./assets/selloperusano.png"
-            alt="Sello oficial V° B° Gerencia Perú Sano SRL"
-            class="w-11 h-11 object-contain bg-white p-0.5 rounded-full ring-2 ring-amarillo-400 -rotate-6"
-          />
-          <div class="text-left text-[11px] leading-tight">
-            <p class="font-extrabold text-white">SENASA N° 006260001</p>
-            <p data-i18n="emp.tile2.s" class="text-slate-300">Vigencia oficial indeterminada</p>
-          </div>
-        </div>
-
-        <span aria-hidden="true" class="hidden sm:inline-block h-8 w-px bg-white/20"></span>
-
+      <!-- Acceso directo a Mesa de Partes Virtual -->
+      <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <span data-i18n="home.mpv.note" class="text-xs font-semibold text-slate-300">
+          ¿Trámite documentario, contratos o facturas?
+        </span>
         <a
           href="./mesa-de-partes/index.html"
           data-web-path="/mesa-de-partes/"
@@ -267,7 +313,7 @@
   </footer>
 
   <script src="./assets/route-fix.js?v=20261220"></script>
-  <script src="./assets/i18n.js?v=20261229"></script>
-  <script src="./assets/home-finder.js?v=20261229"></script>
+  <script src="./assets/i18n.js?v=20261230"></script>
+  <script src="./assets/home-finder.js?v=20261230"></script>
 </body>
 </html>
