@@ -183,15 +183,150 @@
     }
   }
 
+  // Sanitización en tiempo real al escribir o pegar (elimina etiquetas HTML/script y caracteres de control)
+  function sanitizeLiveValue(value, isMultiline) {
+    let s = String(value || '')
+      .replace(CONTROL_CHARS_RE, '')
+      .replace(/[<>]/g, '');
+    if (!isMultiline) {
+      s = s.replace(/[\r\n\t]+/g, ' ');
+    }
+    return s;
+  }
+
+  // Lectura segura de campos que respeta el nombre lógico incluso con nombres anti-autocompletado por sesión
+  function readFormFields(form) {
+    const out = {};
+    if (!form) return out;
+    const fields = form.querySelectorAll('input, textarea, select');
+    fields.forEach((field) => {
+      const key = field.dataset.secField || field.name;
+      if (!key || key === 'website_hp' || field.disabled) return;
+      if (field.type === 'radio') {
+        if (field.checked) out[key] = field.value;
+        return;
+      }
+      if (field.type === 'checkbox') {
+        out[key] = field.checked ? field.value : '';
+        return;
+      }
+      if (field.type === 'file') return;
+      out[key] = field.value;
+    });
+    return out;
+  }
+
+  // Desactiva persistencia/autocompletado del navegador y sanitiza cada campo de todos los formularios
+  function hardenAllForms() {
+    const sessionTag = Math.random().toString(36).slice(2, 8);
+    const forms = document.querySelectorAll('form');
+    forms.forEach((form) => {
+      form.setAttribute('autocomplete', 'off');
+      const fields = form.querySelectorAll('input, textarea');
+      fields.forEach((field) => {
+        const type = (field.type || 'text').toLowerCase();
+        if (
+          field.name === 'website_hp' ||
+          type === 'radio' ||
+          type === 'checkbox' ||
+          type === 'file' ||
+          type === 'hidden' ||
+          type === 'submit' ||
+          type === 'button'
+        ) {
+          return;
+        }
+        if (field.name && !field.dataset.secField) {
+          field.dataset.secField = field.name;
+          field.name = `ps_${field.dataset.secField}_${sessionTag}`;
+        }
+        field.setAttribute('autocomplete', 'off');
+        field.setAttribute('autocorrect', 'off');
+        field.setAttribute('autocapitalize', 'off');
+        field.setAttribute('spellcheck', 'false');
+        field.setAttribute('data-lpignore', 'true');
+        field.setAttribute('data-1p-ignore', 'true');
+        field.setAttribute('data-form-type', 'other');
+
+        if (!field.dataset.secSanitized) {
+          field.dataset.secSanitized = '1';
+          const isTextarea = field.tagName === 'TEXTAREA';
+          field.addEventListener('input', () => {
+            const clean = sanitizeLiveValue(field.value, isTextarea);
+            if (clean !== field.value) {
+              const pos = field.selectionStart;
+              field.value = clean;
+              if (typeof pos === 'number') {
+                const nextPos = Math.max(0, Math.min(pos - 1, clean.length));
+                try {
+                  field.setSelectionRange(nextPos, nextPos);
+                } catch (_e) {}
+              }
+            }
+          });
+          field.addEventListener('blur', () => {
+            const clean = isTextarea
+              ? sanitizeMultiline(field.value, field.maxLength > 0 ? field.maxLength : 1500)
+              : sanitizeText(field.value, field.maxLength > 0 ? field.maxLength : 200);
+            if (clean !== field.value) {
+              field.value = clean;
+            }
+          });
+        }
+      });
+    });
+  }
+
+  function resetAllFormsClean() {
+    document.querySelectorAll('form').forEach((form) => {
+      try {
+        form.reset();
+      } catch (_e) {}
+      form.querySelectorAll('input, textarea').forEach((field) => {
+        const type = (field.type || 'text').toLowerCase();
+        if (
+          field.name !== 'website_hp' &&
+          type !== 'radio' &&
+          type !== 'checkbox' &&
+          type !== 'file' &&
+          type !== 'hidden' &&
+          type !== 'submit' &&
+          type !== 'button'
+        ) {
+          field.value = '';
+        }
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      hardenAllForms();
+      resetAllFormsClean();
+    });
+  } else {
+    hardenAllForms();
+    resetAllFormsClean();
+  }
+
+  window.addEventListener('pageshow', (ev) => {
+    if (ev && ev.persisted) {
+      resetAllFormsClean();
+    }
+  });
+
   const api = Object.freeze({
     sanitizeText,
     sanitizeMultiline,
+    sanitizeLiveValue,
     hasMaliciousPayload,
     validateEmail,
     validateOptionalPhone,
     assertSafeFields,
     checkAntiAbuse,
     verifyFileMagicBytes,
+    readFormFields,
+    hardenAllForms,
     submitProtected
   });
 

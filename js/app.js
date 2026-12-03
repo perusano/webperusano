@@ -632,6 +632,7 @@
                 .join(' · ')
             : 'Sin archivos adjuntos';
 
+        resetAll();
         form.classList.add('hidden');
         dom.receiptBox.classList.remove('hidden');
         renderDynamicReceipt(dom.receiptBox, {

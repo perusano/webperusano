@@ -54,7 +54,7 @@
         </p>
       </div>
 
-      <form id="login-tenant-form" class="space-y-4">
+      <form id="login-tenant-form" autocomplete="off" class="space-y-4">
         <div>
           <label for="login-tenant" class="block text-sm font-bold text-slate-800 mb-1.5">
             RUC o Código de Empresa <span class="text-verde-700">*</span>
@@ -63,6 +63,8 @@
             type="text"
             id="login-tenant"
             required
+            autocomplete="off"
+            spellcheck="false"
             placeholder="Ej. 20608476408 o nombre de empresa"
             class="w-full px-4 py-3 rounded-lg border border-slate-300 bg-blanco-100 text-slate-900 font-semibold focus:border-verde-600"
           />
@@ -76,6 +78,8 @@
             type="email"
             id="login-email"
             required
+            autocomplete="off"
+            spellcheck="false"
             placeholder="usuario@tuempresa.pe"
             class="w-full px-4 py-3 rounded-lg border border-slate-300 bg-blanco-100 text-slate-900 font-semibold focus:border-verde-600"
           />
@@ -154,7 +158,7 @@
     </div>
   </footer>
 
-  <script src="../assets/security.js?v=20261220"></script>
-  <script src="../js/app.js?v=20261220"></script>
+  <script src="../assets/security.js?v=20261224"></script>
+  <script src="../js/app.js?v=20261224"></script>
 </body>
 </html>

@@ -26,7 +26,7 @@
     const loadedAt = Date.now();
 
     // Limpieza en tiempo real del campo numérico opcional de celular
-    const phoneInput = form.querySelector('input[name="celular"]');
+    const phoneInput = form.querySelector('input[data-sec-field="celular"], input[name="celular"]');
     if (phoneInput) {
       phoneInput.addEventListener('input', () => {
         phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 9);
@@ -47,7 +47,7 @@
         return;
       }
 
-      const rawFields = Object.fromEntries(new FormData(form));
+      const rawFields = sec.readFormFields ? sec.readFormFields(form) : Object.fromEntries(new FormData(form));
       delete rawFields.website_hp;
 
       // 1. Detección activa de scripts / XSS / payloads maliciosos antes de sanitizar
@@ -158,6 +158,7 @@
           list,
           resetBtn
         );
+        form.reset();
         form.hidden = true;
         resBox.hidden = false;
       } catch (err) {

@@ -89,7 +89,7 @@
         </div>
 
         <div class="p-5 sm:p-6">
-          <form id="mpv-form" class="space-y-5">
+          <form id="mpv-form" autocomplete="off" class="space-y-5">
             <input type="text" name="website_hp" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
 
             <!-- Bloque superior: Trámite y Asunto -->
@@ -215,7 +215,8 @@
                       required
                       minlength="3"
                       maxlength="140"
-                      autocomplete="name"
+                      autocomplete="off"
+                      spellcheck="false"
                       data-i18n-ph="mpv.sender.ph"
                       placeholder="Ingrese su razón social o nombres y apellidos completos"
                       class="w-full px-3.5 py-2 rounded-md border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:border-verde-600"
@@ -276,7 +277,7 @@
                       name="correo"
                       required
                       maxlength="120"
-                      autocomplete="email"
+                      autocomplete="off"
                       spellcheck="false"
                       data-i18n-ph="mpv.email.ph"
                       placeholder="Ingrese el correo electrónico"
@@ -303,7 +304,7 @@
                         inputmode="numeric"
                         pattern="9[0-9]{8}"
                         maxlength="9"
-                        autocomplete="tel-national"
+                        autocomplete="off"
                         title="Opcional: 9 dígitos iniciando con 9 (ej. 987654321)"
                         data-i18n-ph="mpv.phone.ph"
                         placeholder="Ingrese el Celular"
@@ -474,7 +475,7 @@
   </footer>
 
   <script src="../assets/i18n.js?v=20261223"></script>
-  <script src="../assets/security.js?v=20261220"></script>
-  <script src="../js/app.js?v=20261220"></script>
+  <script src="../assets/security.js?v=20261224"></script>
+  <script src="../js/app.js?v=20261224"></script>
 </body>
 </html>
