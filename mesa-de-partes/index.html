@@ -47,8 +47,8 @@
 
   <!-- Barra superior exclusiva de Mesa de Partes Virtual (adaptable desde 320px + ES / EN solo texto) -->
   <header class="bg-white border-b border-blanco-300">
-    <div class="max-w-5xl mx-auto px-3.5 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
-      <div class="flex items-center gap-2.5 shrink-0">
+    <div class="max-w-5xl mx-auto px-3.5 sm:px-6 py-2.5 flex flex-col items-center sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 text-center sm:text-left">
+      <div class="flex items-center justify-center sm:justify-start gap-2.5 shrink-0">
         <div class="w-8 h-8 rounded-full overflow-hidden ring-2 ring-verde-600 ring-offset-1 ring-offset-white bg-verde-600 shrink-0">
           <img src="../assets/logo.jpeg" alt="Logotipo Perú Sano SRL" class="w-full h-full object-cover scale-110" />
         </div>
@@ -58,10 +58,10 @@
         <span class="text-xs text-slate-400 hidden sm:inline">· Perú Sano SRL (RUC 20608476408)</span>
       </div>
 
-      <nav aria-label="Accesos de Mesa de Partes" class="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 text-[11px] sm:text-xs font-semibold text-slate-600 whitespace-nowrap w-full sm:w-auto border-t border-blanco-300 sm:border-0 pt-2 sm:pt-0">
+      <nav aria-label="Accesos de Mesa de Partes" class="flex items-center justify-center sm:justify-end gap-3 sm:gap-4 text-[11px] sm:text-xs font-semibold text-slate-600 whitespace-nowrap w-full sm:w-auto border-t border-blanco-300 sm:border-0 pt-2 sm:pt-0">
         <div class="flex items-center gap-3 sm:gap-4">
-          <a href="../privacidad/index.html" target="_blank" rel="noopener noreferrer" data-i18n="footer.privacy" class="py-0.5 hover:text-verde-700 hover:underline whitespace-nowrap">Política de Privacidad</a>
-          <a href="../terminos/index.html" target="_blank" rel="noopener noreferrer" data-i18n="footer.terms" class="py-0.5 hover:text-verde-700 hover:underline whitespace-nowrap">Términos de Servicio</a>
+          <a href="../privacidad/" target="_blank" rel="noopener noreferrer" data-i18n="footer.privacy" class="py-0.5 hover:text-verde-700 hover:underline whitespace-nowrap">Política de Privacidad</a>
+          <a href="../terminos/" target="_blank" rel="noopener noreferrer" data-i18n="footer.terms" class="py-0.5 hover:text-verde-700 hover:underline whitespace-nowrap">Términos de Servicio</a>
         </div>
         <span aria-hidden="true" class="text-slate-300">|</span>
         <div role="group" aria-label="Selector de idioma" class="inline-flex items-center gap-1.5 font-extrabold tracking-wider">
@@ -78,7 +78,7 @@
 
       <!-- Panel principal: Registro de Expediente MPV -->
       <section class="bg-white border border-verde-600/40 rounded-lg overflow-hidden">
-        <div class="bg-verde-600 text-white px-5 py-3 flex items-center justify-between gap-3">
+        <div class="bg-verde-600 text-white px-5 py-3 flex items-center justify-center sm:justify-between gap-3 text-center sm:text-left">
           <h1 class="text-sm sm:text-base font-extrabold flex items-center gap-2">
             <svg class="w-4 h-4 shrink-0 text-lima-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -475,11 +475,11 @@
   </main>
 
   <footer class="bg-white border-t border-blanco-300 py-4 px-4 sm:px-6">
-    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 text-center sm:text-left">
       <p data-i18n="mpv.footer.copy">© 2026 Perú Sano SRL · RUC 20608476408 · Habilitación SENASA N° 006260001</p>
       <div class="flex items-center gap-4 font-semibold">
-        <a href="../privacidad/index.html" target="_blank" rel="noopener noreferrer" data-i18n="footer.privacy" class="hover:text-verde-700 hover:underline">Política de Privacidad</a>
-        <a href="../terminos/index.html" target="_blank" rel="noopener noreferrer" data-i18n="footer.terms" class="hover:text-verde-700 hover:underline">Términos de Servicio</a>
+        <a href="../privacidad/" target="_blank" rel="noopener noreferrer" data-i18n="footer.privacy" class="hover:text-verde-700 hover:underline">Política de Privacidad</a>
+        <a href="../terminos/" target="_blank" rel="noopener noreferrer" data-i18n="footer.terms" class="hover:text-verde-700 hover:underline">Términos de Servicio</a>
       </div>
     </div>
   </footer>
@@ -487,5 +487,6 @@
   <script src="../assets/i18n.js?v=20261223"></script>
   <script src="../assets/security.js?v=20261225"></script>
   <script src="../js/app.js?v=20261225"></script>
+  <script src="../assets/route-fix.js?v=20261231"></script>
 </body>
 </html>
