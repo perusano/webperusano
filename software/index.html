@@ -20,15 +20,14 @@
   <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
   <link rel="icon" type="image/png" href="../assets/favicon.png?v=2" />
   <link rel="canonical" href="https://www.perusanoapp.com/software/" />
-  <link rel="alternate" hreflang="es" href="https://www.perusanoapp.com/software/" />
-  <link rel="alternate" hreflang="en" href="https://www.perusanoapp.com/software/?lang=en" />
+  <link rel="alternate" hreflang="es-PE" href="https://www.perusanoapp.com/software/" />
   <link rel="alternate" hreflang="x-default" href="https://www.perusanoapp.com/software/" />
+  <link rel="alternate" type="text/plain" title="LLMs.txt — Resumen estructurado para IA" href="https://www.perusanoapp.com/llms.txt" />
 
   <!-- Open Graph / WhatsApp Rich Preview (1200x630 JPEG) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Perú Sano SRL · PerusanoApp" />
   <meta property="og:locale" content="es_PE" />
-  <meta property="og:locale:alternate" content="en_US" />
   <meta property="og:url" content="https://www.perusanoapp.com/software/" />
   <meta property="og:title" content="Software de Control de Plagas en Perú | PerusanoApp" />
   <meta
@@ -68,22 +67,53 @@
         },
         {
           "@type": "SoftwareApplication",
-          "name": "PerusanoApp SaaS",
+          "@id": "https://www.perusanoapp.com/software/#app",
+          "name": "PerusanoApp",
+          "alternateName": "PerusanoApp SaaS",
           "applicationCategory": "BusinessApplication",
+          "applicationSubCategory": "Pest Control & Field Service Management Software",
           "operatingSystem": "Web, Android",
+          "inLanguage": ["es", "en", "pt"],
+          "isAccessibleForFree": false,
           "url": "https://www.perusanoapp.com/software/",
-          "description": "Plataforma Web + App Android Offline-First con marca blanca para empresas de control de plagas: evaluaciones, órdenes de servicio, planos MIP con QR, campañas sanitarias masivas y PDFs oficiales sin internet.",
+          "image": "https://www.perusanoapp.com/assets/img/og-perusano.jpg",
+          "description": "Plataforma Web + App Android Offline-First con marca blanca para empresas de control de plagas: evaluaciones, órdenes de servicio con firma PIN, planos MIP con QR, campañas sanitarias masivas con GPS y PDFs oficiales sin internet.",
+          "featureList": [
+            "App Android Offline-First con sincronización automática sin internet",
+            "Generación de reportes y certificados PDF oficiales en 1 toque con firma PIN",
+            "Planos MIP (Manejo Integrado de Plagas) con códigos QR verificables",
+            "Marca blanca en 48 horas con logo, RUC/ID fiscal y licencia de tu empresa",
+            "Campañas sanitarias masivas con rastreo GPS en vivo",
+            "5 módulos operativos: Evaluaciones, Agenda, Órdenes, Planos MIP/QR y Campañas",
+            "Entorno multi-empresa aislado conforme a la Ley N° 29733"
+          ],
+          "audience": {
+            "@type": "BusinessAudience",
+            "audienceType": "Empresas de control de plagas, fumigación y gestión sanitaria"
+          },
+          "areaServed": [
+            { "@type": "Country", "name": "Perú" },
+            { "@type": "Country", "name": "Brasil" },
+            { "@type": "Country", "name": "Colombia" },
+            { "@type": "Country", "name": "Estados Unidos" },
+            { "@type": "Country", "name": "Chile" },
+            { "@type": "Country", "name": "Argentina" }
+          ],
           "provider": {
             "@type": "Organization",
+            "@id": "https://www.perusanoapp.com/#organization",
             "name": "Perú Sano SRL",
             "legalName": "EMPRESA PRESTADORA DE SERVICIOS SANITARIOS Y AMBIENTALES DEL PERU S.R.L.",
-            "taxID": "20608476408"
+            "taxID": "20608476408",
+            "url": "https://www.perusanoapp.com/"
           },
           "offers": {
             "@type": "Offer",
-            "name": "Plan Todo Incluido PerusanoApp (Desde 2 usuarios / 1 sede, desde $50 USD)",
+            "name": "Plan Todo Incluido PerusanoApp (Desde 2 usuarios / 1 sede)",
             "price": "50",
-            "priceCurrency": "USD"
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock",
+            "url": "https://www.perusanoapp.com/software/#planes"
           }
         },
         {

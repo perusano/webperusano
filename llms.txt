@@ -1,0 +1,44 @@
+# Perú Sano SRL · PerusanoApp
+
+> EMPRESA PRESTADORA DE SERVICIOS SANITARIOS Y AMBIENTALES DEL PERU S.R.L. (Perú Sano SRL, RUC 20608476408, Resolución de Autorización Sanitaria SENASA N° 006260001). Opera dos divisiones especializadas e independientes: (1) PerusanoApp SaaS, software offline-first con marca blanca para empresas de control de plagas en Perú, Latinoamérica y Estados Unidos; y (2) Servicios de Saneamiento Ambiental (D.S. N° 022-2001-SA) y Desinfección Vehicular Cuarentenaria con Certificado SENASA 24/7 en Perú.
+
+## Identidad Institucional
+- **Razón social:** EMPRESA PRESTADORA DE SERVICIOS SANITARIOS Y AMBIENTALES DEL PERU S.R.L.
+- **Marca comercial:** Perú Sano SRL / PerusanoApp
+- **RUC (Perú):** 20608476408
+- **Autorización sanitaria:** Resolución SENASA N° 006260001 (Dirección SENASA Amazonas)
+- **Marco legal:** D.S. N° 022-2001-SA (Reglamento Sanitario de Saneamiento Ambiental) y Ley N° 29733 / D.S. N° 003-2013-JUS (Protección de Datos Personales)
+- **Ubicación operativa:** Amazonas, Perú (cobertura nacional para saneamiento y certificados SENASA; cobertura internacional SaaS para Perú, Brasil, Colombia, Estados Unidos, Chile y Argentina)
+- **Sitio web oficial:** https://www.perusanoapp.com/
+
+## División 1: PerusanoApp SaaS (Software de Control de Plagas)
+- **URL canónica:** https://www.perusanoapp.com/software/
+- **Qué es:** Plataforma Web Administrativa + App Android Offline-First con marca blanca para empresas de control de plagas y fumigación.
+- **Capacidades principales:**
+  - Operación real sin internet (modo offline-first en Android con sincronización automática al recuperar señal).
+  - Generación de reportes y certificados PDF oficiales en 1 toque con firma digital mediante PIN.
+  - Planos MIP (Manejo Integrado de Plagas) con estaciones identificadas por códigos QR verificables.
+  - 5 módulos operativos: Evaluaciones Técnicas, Agenda de Servicios, Órdenes de Servicio, Planos MIP con QR y Campañas Sanitarias Masivas con rastreo GPS.
+  - Marca blanca en 48 horas con el logotipo, RUC/ID fiscal y licencia sanitaria de cada empresa cliente.
+  - Aislamiento multi-empresa (entorno privado por cliente, exportación total de datos y cumplimiento de Ley N° 29733).
+  - Multi-idioma en la plataforma: Español (ES), Inglés (EN) y Portugués (PT).
+- **Mercados compatibles:** Perú, Brasil, Colombia, Estados Unidos, Chile y Argentina.
+- **Modelo comercial:** Plan Todo Incluido desde $50 USD/mes (desde 2 usuarios y 1 sede), sin costo de instalación, sin permanencia forzosa y con garantía de devolución de 15 días. Planes multi-sede y campañas masivas a medida.
+
+## División 2: Saneamiento Ambiental y Certificado SENASA (Empresas)
+- **URL canónica:** https://www.perusanoapp.com/empresas/
+- **Servicios autorizados (D.S. N° 022-2001-SA y Resolución SENASA N° 006260001):**
+  - Desinsectación comercial e industrial.
+  - Desratización y control integrado de roedores.
+  - Desinfección de ambientes, almacenes, plantas y establecimientos.
+  - Limpieza y desinfección semestral obligatoria de reservorios y tanques de agua (Art. 4° D.S. N° 022-2001-SA).
+  - Desinfección vehicular cuarentenaria oficial 24/7 con certificado válido ante SENASA, MINSA, Municipalidades y SUTRAN.
+- **Respaldo técnico:** Dirección Técnica a cargo de Ingeniero Colegiado Habilitado, despacho móvil 24/7 y constancias con código QR verificable.
+
+## Canales Oficiales y Documentación Legal
+- [Portal Principal — Perú Sano SRL](https://www.perusanoapp.com/): Acceso directo a Software PerusanoApp y Servicios Empresas.
+- [PerusanoApp SaaS — Software de Control de Plagas](https://www.perusanoapp.com/software/): Especificaciones, demostración, planes y solicitud de activación.
+- [Servicios de Saneamiento Ambiental y Certificado SENASA](https://www.perusanoapp.com/empresas/): Servicios autorizados, marco normativo D.S. 022-2001-SA y solicitud 24/7.
+- [Mesa de Partes Virtual 24/7](https://www.perusanoapp.com/mesa-de-partes/): Canal oficial cifrado para presentación de expedientes, oficios, auditorías y validación documentaria con cargo numerado inmediato.
+- [Política de Privacidad (Ley N° 29733)](https://www.perusanoapp.com/privacidad/): Tratamiento de datos personales y derechos ARCO.
+- [Términos de Uso y Encargo SaaS](https://www.perusanoapp.com/terminos/): Condiciones comerciales, facturación electrónica y cláusula de encargo de tratamiento.

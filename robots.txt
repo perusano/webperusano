@@ -1,6 +1,46 @@
+# Perú Sano SRL · PerusanoApp (https://www.perusanoapp.com)
+# Nota: /ingresar/ usa <meta name="robots" content="noindex, follow"> para evitar
+# advertencias de "Indexada aunque bloqueada por robots.txt" en Search Console.
+
 User-agent: *
 Allow: /
-Disallow: /ingresar/
+Disallow: /scripts/
+
+# Motores de búsqueda e indexadores generativos (GEO / AI Search)
+User-agent: Googlebot
+Allow: /
+Disallow: /scripts/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /scripts/
+
+User-agent: Applebot
+Allow: /
+Disallow: /scripts/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /scripts/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /scripts/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /scripts/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /scripts/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /scripts/
+
+User-agent: Google-Extended
+Allow: /
 Disallow: /scripts/
 
 Sitemap: https://www.perusanoapp.com/sitemap.xml
